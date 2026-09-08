@@ -4,13 +4,14 @@ import reactLogo from './assets/react.svg'
 import viteLogo from './assets/vite.svg'
 import './App.css'
 import { Route, Routes } from 'react-router-dom'
+import PanelView from './panel'
 
 function App() {
   const [count, setCount] = useState(0)
 
   return (
     <Routes>
-      <Route path="/panel" element={<div>PanelView</div>} />
+      <Route path="/panel" element={<PanelView />} />
       <Route path="/config" element={<div>ConfigView</div>} />
       <Route path="/obs" element={<div>OBSView</div>} />
       <Route path="/live-config" element={<div>LiveConfigView</div>} />
