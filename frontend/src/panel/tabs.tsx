@@ -10,7 +10,7 @@ function Tab({
   return (
     <span
       className={
-        "outline outline-orange-400 w-full hover:cursor-pointer" +
+        "border border-orange-400 w-full hover:cursor-pointer" +
         (isCurrentTab ? " bg-orange-500" : "")
       }
       onClick={onClick}

@@ -1,8 +1,11 @@
 import { useState } from "react";
 
+import Dialog from "./dialog";
 import type { MenuItem } from "./types";
+import { menuTypes } from "./items";
 
 function MenuItemButton({ item }: { item: MenuItem }) {
+  const [isOpen, setIsOpen] = useState(false);
   return (
     <div
       key={item.key}
@@ -12,6 +15,12 @@ function MenuItemButton({ item }: { item: MenuItem }) {
       <span className="flex-1 flex items-center">{item.name}</span>
       <img src={item.img} alt={item.name} className="w-20 h-20" />
       <span>{item.price}</span>
+      <Dialog
+        isOpen={isOpen}
+        onBack={() => setIsOpen(false)}
+        item={item}
+        title={menuTypes[item.type].confirmation(item.name)}
+      />
     </div>
   );
 }

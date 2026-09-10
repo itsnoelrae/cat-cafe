@@ -5,11 +5,11 @@ export const menuTypes: Record<string, MenuInfo> = {
     subtitle: "Adopt a cat!",
     confirmation: (name) => `Adopt ${name}`,
   },
-  drinks: {
+  drink: {
     subtitle: "Serve drinks to a cat!",
     confirmation: (name) => `Buy ${name} for which cat?`,
   },
-  toys: {
+  toy: {
     subtitle: "Play with a cat!",
     confirmation: (name) => `Buy ${name} for which cat?`,
   },
@@ -43,6 +43,6 @@ export const toys: MenuItem[] = [
 
 export const menuItemByType: Record<keyof typeof menuTypes, MenuItem[]> = {
   adopt: animals,
-  drinks: drinks,
-  toys: toys,
+  drink: drinks,
+  toy: toys,
 };
