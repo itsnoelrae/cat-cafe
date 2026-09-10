@@ -4,7 +4,7 @@ import reactLogo from "./assets/react.svg";
 import viteLogo from "./assets/vite.svg";
 import "./App.css";
 import { Route, Routes } from "react-router-dom";
-import PanelView from "./panel";
+import PanelView from "./panel/panel";
 
 function App() {
   const [count, setCount] = useState(0);

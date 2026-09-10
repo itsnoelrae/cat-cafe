@@ -7,7 +7,6 @@ function Tab({
   isCurrentTab: boolean;
   onClick: () => void;
 }) {
-  console.log(name, isCurrentTab);
   return (
     <span
       className={
