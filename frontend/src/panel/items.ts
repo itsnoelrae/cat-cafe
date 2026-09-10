@@ -3,15 +3,15 @@ import type { MenuItem, MenuInfo } from "./types";
 export const menuTypes: Record<string, MenuInfo> = {
   adopt: {
     subtitle: "Adopt a cat!",
-    confirmation: (name) => `Adopt ${name}`,
+    confirmation: (name) => `Adopt ${name.toLowerCase()}`,
   },
   drink: {
     subtitle: "Serve drinks to a cat!",
-    confirmation: (name) => `Buy ${name} for which cat?`,
+    confirmation: (name) => `Buy ${name.toLowerCase()} for which cat?`,
   },
   toy: {
     subtitle: "Play with a cat!",
-    confirmation: (name) => `Buy ${name} for which cat?`,
+    confirmation: (name) => `Buy ${name.toLowerCase()} for which cat?`,
   },
 };
 

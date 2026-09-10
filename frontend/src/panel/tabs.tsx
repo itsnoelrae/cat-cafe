@@ -31,8 +31,9 @@ export default function Tabs({
 }) {
   return (
     <div className="flex justify-around bg-orange-200">
-      {tabs.map((tab) => (
+      {tabs.map((tab, idx) => (
         <Tab
+          key={idx}
           name={tab.charAt(0).toUpperCase() + tab.slice(1)}
           isCurrentTab={currentTab === tab}
           onClick={() => setCurrentTab(tab)}
