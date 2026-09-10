@@ -1,6 +1,21 @@
-import { type MenuItemType } from "./menu";
+import type { MenuItem, MenuInfo } from "./types";
 
-export const drinks: MenuItemType[] = [
+export const menuTypes: Record<string, MenuInfo> = {
+  adopt: {
+    subtitle: "Adopt a cat!",
+    confirmation: (name) => `Adopt ${name}`,
+  },
+  drinks: {
+    subtitle: "Serve drinks to a cat!",
+    confirmation: (name) => `Buy ${name} for which cat?`,
+  },
+  toys: {
+    subtitle: "Play with a cat!",
+    confirmation: (name) => `Buy ${name} for which cat?`,
+  },
+};
+
+export const drinks: MenuItem[] = [
   { key: 0, type: "drink", name: "Water", price: 0 },
   { key: 1, type: "drink", name: "Milk", price: 50 },
   { key: 2, type: "drink", name: "Orange Juice", price: 50 },
@@ -10,15 +25,15 @@ export const drinks: MenuItemType[] = [
   { key: 6, type: "drink", name: "Hot Chocolate", price: 150 },
 ];
 
-export const cats: MenuItemType[] = [
-  { key: 0, type: "cat", name: "Cat", price: 0 },
-  { key: 1, type: "cat", name: "Cat", price: 0 },
-  { key: 2, type: "cat", name: "Cat", price: 0 },
-  { key: 3, type: "cat", name: "Cat", price: 0 },
-  { key: 4, type: "cat", name: "Cat", price: 0 },
+export const animals: MenuItem[] = [
+  { key: 0, type: "adopt", name: "Cat", price: 0 },
+  { key: 1, type: "adopt", name: "Cat", price: 0 },
+  { key: 2, type: "adopt", name: "Cat", price: 0 },
+  { key: 3, type: "adopt", name: "Cat", price: 0 },
+  { key: 4, type: "adopt", name: "Cat", price: 0 },
 ];
 
-export const toys: MenuItemType[] = [
+export const toys: MenuItem[] = [
   { key: 0, type: "toy", name: "Feather", price: 150 },
   { key: 1, type: "toy", name: "Mouse", price: 150 },
   { key: 2, type: "toy", name: "Yarn", price: 150 },
@@ -26,8 +41,8 @@ export const toys: MenuItemType[] = [
   { key: 4, type: "toy", name: "Cat Scratcher", price: 150 },
 ];
 
-export const tabs = {
-  Adopt: { subtitle: "Adopt a cat!", items: cats },
-  Drinks: { subtitle: "Serve drinks to a cat!", items: drinks },
-  Toys: { subtitle: "Play with a cat!", items: toys },
+export const menuItemByType: Record<keyof typeof menuTypes, MenuItem[]> = {
+  adopt: animals,
+  drinks: drinks,
+  toys: toys,
 };

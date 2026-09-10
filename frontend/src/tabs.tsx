@@ -7,6 +7,7 @@ function Tab({
   isCurrentTab: boolean;
   onClick: () => void;
 }) {
+  console.log(name, isCurrentTab);
   return (
     <span
       className={
@@ -33,7 +34,7 @@ export default function Tabs({
     <div className="flex justify-around bg-orange-200">
       {tabs.map((tab) => (
         <Tab
-          name={tab}
+          name={tab.charAt(0).toUpperCase() + tab.slice(1)}
           isCurrentTab={currentTab === tab}
           onClick={() => setCurrentTab(tab)}
         />

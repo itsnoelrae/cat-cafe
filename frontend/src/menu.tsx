@@ -1,12 +1,8 @@
-export type MenuItemType = {
-  key: number;
-  type: string;
-  name: string;
-  img?: string;
-  price: number;
-};
+import { useState } from "react";
 
-function MenuItem({ item }: { item: MenuItemType }) {
+import type { MenuItem } from "./types";
+
+function MenuItemButton({ item }: { item: MenuItem }) {
   return (
     <div
       key={item.key}
@@ -19,12 +15,12 @@ function MenuItem({ item }: { item: MenuItemType }) {
   );
 }
 
-export default function Menu({ items }: { items: MenuItemType[] }) {
+export default function Menu({ items }: { items: MenuItem[] }) {
   return (
     <div className="overflow-auto">
       <div className="border border-orange-500 rounded-2xl flex flex-wrap p-3 gap-3 m-3 justify-center">
         {items.map((item) => (
-          <MenuItem item={item} />
+          <MenuItemButton item={item} />
         ))}
       </div>
     </div>
