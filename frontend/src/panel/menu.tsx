@@ -19,7 +19,7 @@ function MenuItemButton({ item }: { item: MenuItem }) {
       <Dialog
         isOpen={isOpen}
         onBack={() => setIsOpen(false)}
-        item={item}
+        size="full"
         title={menuTypes[item.type].confirmation(item.name)}
       >
         {item.type == "adopt" ? <></> : <Animals />}
