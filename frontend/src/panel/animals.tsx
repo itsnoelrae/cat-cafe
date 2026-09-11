@@ -23,38 +23,31 @@ function AnimalList({
       <span className="bg-orange-200">{title}</span>
       <div className="flex flex-wrap gap-3 px-4">
         {animals.map((animal) => (
-          <div key={animal.key}>
-            <div
-              onClick={() => setIsPurchaseOpen(true)}
-              className="border border-orange-500 cursor-pointer rounded-xl flex flex-col items-start p-2"
-            >
-              <span>{animal.name}</span>
-              <img src={animal.img} alt={animal.name} className="h-30 w-30" />
-            </div>
-            <Dialog
-              isOpen={isPurchaseOpen}
-              onBack={() => setIsPurchaseOpen(false)}
-              size="small"
-              title={`Purchase for ${item.price} bits?`}
-            >
-              <div className="flex gap-2 justify-center">
-                <Button
-                  onClick={() => setIsPurchaseOpen(false)}
-                  variant="secondary"
-                >
-                  Cancel
-                </Button>
-                <Button
-                  onClick={() => setIsPurchaseOpen(false)}
-                  variant="primary"
-                >
-                  Purchase
-                </Button>
-              </div>
-            </Dialog>
+          <div
+            key={animal.key}
+            onClick={() => setIsPurchaseOpen(true)}
+            className="border border-orange-500 cursor-pointer rounded-xl flex flex-col items-start p-2"
+          >
+            <span>{animal.name}</span>
+            <img src={animal.img} alt={animal.name} className="h-30 w-30" />
           </div>
         ))}
       </div>
+      <Dialog
+        isOpen={isPurchaseOpen}
+        onBack={() => setIsPurchaseOpen(false)}
+        size="small"
+        title={`Purchase for ${item.price} bits?`}
+      >
+        <div className="flex gap-2 justify-center">
+          <Button onClick={() => setIsPurchaseOpen(false)} variant="secondary">
+            Cancel
+          </Button>
+          <Button onClick={() => setIsPurchaseOpen(false)} variant="primary">
+            Purchase
+          </Button>
+        </div>
+      </Dialog>
     </div>
   );
 }
