@@ -8,6 +8,23 @@ const ownedAnimals: Animal[] = [
   { key: 0, name: "Owned", img: undefined, joined: new Date() },
 ];
 
+async function handlePurchase(item: MenuItem) {
+  try {
+    const res = await fetch("http://localhost:8080/api/bits-transaction", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${TEST_TOKEN}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ sku: item.name, amount: item.price }),
+    });
+    const data = await res.json();
+    console.log("Purchase response:", data);
+  } catch (err) {
+    console.error("Failed to trigger purchase:", err);
+  }
+}
+
 function AnimalList({
   title,
   animals,
@@ -43,7 +60,7 @@ function AnimalList({
           <Button onClick={() => setIsPurchaseOpen(false)} variant="secondary">
             Cancel
           </Button>
-          <Button onClick={() => setIsPurchaseOpen(false)} variant="primary">
+          <Button onClick={() => handlePurchase(item)} variant="primary">
             Purchase
           </Button>
         </div>
