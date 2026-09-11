@@ -4,6 +4,7 @@ import Dialog from "./dialog";
 import type { MenuItem } from "./types";
 import { menuTypes } from "./items";
 import Animals from "./animals";
+import { capitalize } from "../../utils";
 
 function MenuItemButton({ item }: { item: MenuItem }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -13,7 +14,7 @@ function MenuItemButton({ item }: { item: MenuItem }) {
       className="border border-orange-500 cursor-pointer rounded-xl w-32 h-38 flex flex-col items-center bg-white"
       onClick={() => setIsOpen(true)}
     >
-      <span className="flex-1 flex items-center">{item.name}</span>
+      <span className="flex-1 flex items-center">{capitalize(item.name)}</span>
       <img src={item.img} alt={item.name} className="w-20 h-20" />
       <span>{item.price}</span>
       <Dialog
