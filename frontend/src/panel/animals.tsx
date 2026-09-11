@@ -1,10 +1,22 @@
+import { useState } from "react";
 import { type Animal, cafeAnimals } from "../animals";
+import type { MenuItem } from "./types";
+import Dialog from "./dialog";
+import Button from "../prime/button";
 
 const ownedAnimals: Animal[] = [
-  { key: 0, name: "Owned", img: "", joined: new Date() },
+  { key: 0, name: "Owned", img: undefined, joined: new Date() },
 ];
 
-function AnimalList({ title, animals }: { title: string; animals: Animal[] }) {
+function AnimalList({
+  title,
+  animals,
+  item,
+}: {
+  title: string;
+  animals: Animal[];
+  item: MenuItem;
+}) {
   return (
     <div className="flex flex-col gap-4 w-full">
       <span className="bg-orange-200">{title}</span>
@@ -23,11 +35,11 @@ function AnimalList({ title, animals }: { title: string; animals: Animal[] }) {
   );
 }
 
-export default function Animals() {
+export default function Animals({ item }: { item: MenuItem }) {
   return (
     <div className="flex flex-wrap gap-8 items-start">
-      <AnimalList title="Your Animals" animals={ownedAnimals} />
-      <AnimalList title="Cafe Animals" animals={cafeAnimals} />
+      <AnimalList title="Your Animals" animals={ownedAnimals} item={item} />
+      <AnimalList title="Cafe Animals" animals={cafeAnimals} item={item} />
     </div>
   );
 }

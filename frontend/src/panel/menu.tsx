@@ -22,7 +22,7 @@ function MenuItemButton({ item }: { item: MenuItem }) {
         size="full"
         title={menuTypes[item.type].confirmation(item.name)}
       >
-        {item.type == "adopt" ? <></> : <Animals />}
+        {item.type == "adopt" ? <></> : <Animals item={item} />}
       </Dialog>
     </div>
   );
