@@ -29,13 +29,12 @@ async function handlePurchase(item: MenuItem) {
 function AnimalList({
   title,
   animals,
-  item,
+  onClickAnimal,
 }: {
   title: string;
   animals: Animal[];
-  item: MenuItem;
+  onClickAnimal: (key: number) => void;
 }) {
-  const [isPurchaseOpen, setIsPurchaseOpen] = useState(false);
   return (
     <div className="flex flex-col gap-4 w-full">
       <span className="bg-orange-200">{title}</span>
@@ -43,7 +42,7 @@ function AnimalList({
         {animals.map((animal) => (
           <div
             key={animal.key}
-            onClick={() => setIsPurchaseOpen(true)}
+            onClick={() => onClickAnimal(animal.key)}
             className="border border-orange-500 cursor-pointer rounded-xl flex flex-col items-start p-2"
           >
             <span>{animal.name}</span>
@@ -51,14 +50,37 @@ function AnimalList({
           </div>
         ))}
       </div>
+    </div>
+  );
+}
+
+export default function Animals({ item }: { item: MenuItem }) {
+  const [selectedAnimal, setSelectedAnimal] = useState<number | undefined>(
+    undefined,
+  );
+  return (
+    <div className="flex flex-wrap gap-8 items-start">
+      <AnimalList
+        title="Your Animals"
+        animals={ownedAnimals}
+        onClickAnimal={setSelectedAnimal}
+      />
+      <AnimalList
+        title="Cafe Animals"
+        animals={cafeAnimals}
+        onClickAnimal={setSelectedAnimal}
+      />
       <Dialog
-        isOpen={isPurchaseOpen}
-        onBack={() => setIsPurchaseOpen(false)}
+        isOpen={selectedAnimal != undefined}
+        onBack={() => setSelectedAnimal(undefined)}
         size="small"
         title={`Purchase for ${item.price} bits?`}
       >
         <div className="flex gap-2 justify-center">
-          <Button onClick={() => setIsPurchaseOpen(false)} variant="secondary">
+          <Button
+            onClick={() => setSelectedAnimal(undefined)}
+            variant="secondary"
+          >
             Cancel
           </Button>
           <Button onClick={() => handlePurchase(item)} variant="primary">
@@ -66,15 +88,6 @@ function AnimalList({
           </Button>
         </div>
       </Dialog>
-    </div>
-  );
-}
-
-export default function Animals({ item }: { item: MenuItem }) {
-  return (
-    <div className="flex flex-wrap gap-8 items-start">
-      <AnimalList title="Your Animals" animals={ownedAnimals} item={item} />
-      <AnimalList title="Cafe Animals" animals={cafeAnimals} item={item} />
     </div>
   );
 }
