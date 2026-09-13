@@ -34,7 +34,7 @@ export const animals: MenuItem[] = [
 ];
 
 export const toys: MenuItem[] = [
-  { key: 0, type: "toy", name: "feater", price: 150 },
+  { key: 0, type: "toy", name: "feather", price: 150 },
   { key: 1, type: "toy", name: "mouse", price: 150 },
   { key: 2, type: "toy", name: "yarn", price: 150 },
   { key: 3, type: "toy", name: "laser", price: 150 },
