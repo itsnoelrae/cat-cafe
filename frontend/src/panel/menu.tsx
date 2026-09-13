@@ -5,14 +5,10 @@ import type { MenuItem } from "./types";
 import { animals, menuTypes } from "./items";
 import Animals, { AnimalList } from "./animals";
 import { capitalize } from "../../utils";
-import Button from "../prime/button";
-import { handlePurchase } from "../handlePurchase";
+import CatView from "../cat-view";
 
 function MenuItemButton({ item }: { item: MenuItem }) {
   const [isOpen, setIsOpen] = useState(false);
-  const [animalToAdopt, setAnimalToAdopt] = useState<MenuItem | undefined>(
-    undefined,
-  );
   return (
     <div
       key={item.key}
@@ -29,32 +25,10 @@ function MenuItemButton({ item }: { item: MenuItem }) {
         title={menuTypes[item.type].confirmation(item.name)}
       >
         {item.type == "adopt" ? (
-          <AnimalList
-            title="Available Animals"
-            animals={animals}
-            onClickAnimal={setAnimalToAdopt}
-          />
+          <CatView animal={item} />
         ) : (
           <Animals item={item} />
         )}
-      </Dialog>
-      <Dialog
-        isOpen={animalToAdopt != undefined}
-        onBack={() => setAnimalToAdopt(undefined)}
-        size="small"
-        title={`Adopt ${animalToAdopt?.name}?`}
-      >
-        <div className="flex gap-2 justify-center">
-          <Button
-            onClick={() => setAnimalToAdopt(undefined)}
-            variant="secondary"
-          >
-            Cancel
-          </Button>
-          <Button onClick={() => handlePurchase(item)} variant="primary">
-            Purchase
-          </Button>
-        </div>
       </Dialog>
     </div>
   );
