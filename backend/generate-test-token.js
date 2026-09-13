@@ -1,3 +1,5 @@
+// You must run this script while in the 'backend/' directory
+
 import dotenv from "dotenv";
 import jwt from "jsonwebtoken";
 

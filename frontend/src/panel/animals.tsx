@@ -9,6 +9,7 @@ const ownedAnimals: Animal[] = [
 ];
 
 async function handlePurchase(item: MenuItem) {
+  const TEST_TOKEN = "test_token"; // replace with real test token
   try {
     const res = await fetch("http://localhost:8080/api/bits-transaction", {
       method: "POST",
