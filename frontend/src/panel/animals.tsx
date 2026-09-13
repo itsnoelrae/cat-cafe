@@ -3,29 +3,11 @@ import type { MenuItem } from "./types";
 import Dialog from "./dialog";
 import Button from "../prime/button";
 import { animals } from "./items";
+import { handlePurchase } from "../handlePurchase";
 
 const ownedAnimals: MenuItem[] = [
   { key: 0, type: "adopt", price: 0, name: "Owned", joined: new Date() },
 ];
-
-async function handlePurchase(item: MenuItem) {
-  const TEST_TOKEN =
-    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJjaGFubmVsX2lkIjoiMTIzNDU2NzgiLCJ1c2VyX2lkIjoiODc2NTQzMjEiLCJyb2xlIjoidmlld2VyIiwiaWF0IjoxNzg5MzI4MDc0LCJleHAiOjE3ODkzMzE2NzR9.DSRR310sZdxPpfZgoyo_LOnBMiUu6b78kZRMLVSOGBg"; // replace with real test token
-  try {
-    const res = await fetch("http://localhost:8080/api/bits-transaction", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${TEST_TOKEN}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ sku: item.name, amount: item.price }),
-    });
-    const data = await res.json();
-    console.log("Purchase response:", data);
-  } catch (err) {
-    console.error("Failed to trigger purchase:", err);
-  }
-}
 
 export function AnimalList({
   title,

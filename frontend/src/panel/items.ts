@@ -26,11 +26,11 @@ export const drinks: MenuItem[] = [
 ];
 
 export const animals: MenuItem[] = [
-  { key: 0, type: "adopt", name: "cat", price: 0, joined: new Date() },
-  { key: 1, type: "adopt", name: "cat", price: 0, joined: new Date() },
-  { key: 2, type: "adopt", name: "cat", price: 0, joined: new Date() },
-  { key: 3, type: "adopt", name: "cat", price: 0, joined: new Date() },
-  { key: 4, type: "adopt", name: "cat", price: 0, joined: new Date() },
+  { key: 0, type: "adopt", name: "cat1", price: 0, joined: new Date() },
+  { key: 1, type: "adopt", name: "cat2", price: 0, joined: new Date() },
+  { key: 2, type: "adopt", name: "cat3", price: 0, joined: new Date() },
+  { key: 3, type: "adopt", name: "cat4", price: 0, joined: new Date() },
+  { key: 4, type: "adopt", name: "cat5", price: 0, joined: new Date() },
 ];
 
 export const toys: MenuItem[] = [

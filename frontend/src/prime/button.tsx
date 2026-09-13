@@ -11,7 +11,7 @@ export default function Button({
     <button
       onClick={onClick}
       className={
-        "px-2 py-1 rounded-md hover:cursor-pointer hover:shadow-none hover:translate-y-px shadow-md" +
+        "px-2 py-1 rounded-md hover:cursor-pointer active:shadow-none active:translate-y-px shadow-md" +
         (variant == "primary" ? " bg-orange-500 text-white" : "") +
         (variant == "secondary" ? " bg-orange-100" : "")
       }
