@@ -27,7 +27,7 @@ export default function CatView({ animal }: { animal: MenuItem }) {
         </div>
       </div>
       <Button onClick={() => handlePurchase(animal)} variant="primary">
-        {`Adopt ${name}`}
+        Adopt
       </Button>
     </div>
   );
