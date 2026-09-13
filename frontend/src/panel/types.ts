@@ -9,4 +9,6 @@ export type MenuItem = {
   name: string;
   img?: string;
   price: number;
+  joined?: Date;
+  adopted?: Date;
 };

@@ -2,12 +2,15 @@ import { useState } from "react";
 
 import Dialog from "./dialog";
 import type { MenuItem } from "./types";
-import { menuTypes } from "./items";
-import Animals from "./animals";
+import { animals, menuTypes } from "./items";
+import Animals, { AnimalList } from "./animals";
 import { capitalize } from "../../utils";
 
 function MenuItemButton({ item }: { item: MenuItem }) {
   const [isOpen, setIsOpen] = useState(false);
+  const [animalToAdopt, setAnimalToAdopt] = useState<MenuItem | undefined>(
+    undefined,
+  );
   return (
     <div
       key={item.key}
@@ -23,7 +26,15 @@ function MenuItemButton({ item }: { item: MenuItem }) {
         size="full"
         title={menuTypes[item.type].confirmation(item.name)}
       >
-        {item.type == "adopt" ? <></> : <Animals item={item} />}
+        {item.type == "adopt" ? (
+          <AnimalList
+            title="Available Animals"
+            animals={animals}
+            onClickAnimal={setAnimalToAdopt}
+          />
+        ) : (
+          <Animals item={item} />
+        )}
       </Dialog>
     </div>
   );

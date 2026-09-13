@@ -1,15 +1,16 @@
 import { useState } from "react";
-import { type Animal, cafeAnimals } from "../animals";
 import type { MenuItem } from "./types";
 import Dialog from "./dialog";
 import Button from "../prime/button";
+import { animals } from "./items";
 
-const ownedAnimals: Animal[] = [
-  { key: 0, name: "Owned", img: undefined, joined: new Date() },
+const ownedAnimals: MenuItem[] = [
+  { key: 0, type: "adopt", price: 0, name: "Owned", joined: new Date() },
 ];
 
 async function handlePurchase(item: MenuItem) {
-  const TEST_TOKEN = "test_token"; // replace with real test token
+  const TEST_TOKEN =
+    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJjaGFubmVsX2lkIjoiMTIzNDU2NzgiLCJ1c2VyX2lkIjoiODc2NTQzMjEiLCJyb2xlIjoidmlld2VyIiwiaWF0IjoxNzg5MzI4MDc0LCJleHAiOjE3ODkzMzE2NzR9.DSRR310sZdxPpfZgoyo_LOnBMiUu6b78kZRMLVSOGBg"; // replace with real test token
   try {
     const res = await fetch("http://localhost:8080/api/bits-transaction", {
       method: "POST",
@@ -26,14 +27,14 @@ async function handlePurchase(item: MenuItem) {
   }
 }
 
-function AnimalList({
+export function AnimalList({
   title,
   animals,
   onClickAnimal,
 }: {
   title: string;
-  animals: Animal[];
-  onClickAnimal: (key: number) => void;
+  animals: MenuItem[];
+  onClickAnimal: (item: MenuItem) => void;
 }) {
   return (
     <div className="flex flex-col gap-4 w-full">
@@ -42,7 +43,7 @@ function AnimalList({
         {animals.map((animal) => (
           <div
             key={animal.key}
-            onClick={() => onClickAnimal(animal.key)}
+            onClick={() => onClickAnimal(animal)}
             className="border border-orange-500 cursor-pointer rounded-xl flex flex-col items-start p-2"
           >
             <span>{animal.name}</span>
@@ -55,7 +56,7 @@ function AnimalList({
 }
 
 export default function Animals({ item }: { item: MenuItem }) {
-  const [selectedAnimal, setSelectedAnimal] = useState<number | undefined>(
+  const [selectedAnimal, setSelectedAnimal] = useState<MenuItem | undefined>(
     undefined,
   );
   return (
@@ -67,7 +68,7 @@ export default function Animals({ item }: { item: MenuItem }) {
       />
       <AnimalList
         title="Cafe Animals"
-        animals={cafeAnimals}
+        animals={animals}
         onClickAnimal={setSelectedAnimal}
       />
       <Dialog
