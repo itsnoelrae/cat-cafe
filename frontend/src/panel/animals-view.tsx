@@ -26,7 +26,7 @@ export function AnimalList({
           <div
             key={animal.key}
             onClick={() => onClickAnimal(animal)}
-            className="border border-orange-500 cursor-pointer rounded-xl flex flex-col items-start p-2"
+            className="border border-orange-500 cursor-pointer rounded-xl flex flex-col items-start p-2 shadow-md active:shadow-none"
           >
             <span>{animal.name}</span>
             <img src={animal.img} alt={animal.name} className="h-30 w-30" />

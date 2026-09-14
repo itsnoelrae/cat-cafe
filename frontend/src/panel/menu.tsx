@@ -12,7 +12,7 @@ function MenuItemButton({ item }: { item: MenuItem }) {
   return (
     <div
       key={item.key}
-      className="border border-orange-500 cursor-pointer rounded-xl w-32 h-38 flex flex-col items-center bg-white"
+      className="border border-orange-500 cursor-pointer rounded-xl w-32 h-38 flex flex-col items-center bg-white shadow-md active:shadow-none"
       onClick={() => setIsOpen(true)}
     >
       <span className="flex-1 flex items-center">{capitalize(item.name)}</span>

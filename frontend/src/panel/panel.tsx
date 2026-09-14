@@ -5,7 +5,7 @@ import Tabs from "./tabs";
 import { menuItemByType, menuTypes } from "./menu-items";
 
 export default function PanelView() {
-  const [currentTabName, setCurrentTab] = useState("adopt");
+  const [currentTabName, setCurrentTab] = useState("drink");
   return (
     <div className="relative flex flex-col w-80 h-150 bg-orange-50">
       <div className="bg-orange-100 p-2 flex flex-col">
