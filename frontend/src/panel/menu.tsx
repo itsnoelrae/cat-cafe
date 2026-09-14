@@ -2,8 +2,8 @@ import { useState } from "react";
 
 import Dialog from "./dialog";
 import type { MenuItem } from "./types";
-import { animals, menuTypes } from "./items";
-import Animals, { AnimalList } from "./animals";
+import { menuTypes } from "./menu-items";
+import AnimalsView from "./animals-view";
 import { capitalize } from "../../utils";
 import CatView from "../cat-view";
 
@@ -27,7 +27,7 @@ function MenuItemButton({ item }: { item: MenuItem }) {
         {item.type == "adopt" ? (
           <CatView animal={item} />
         ) : (
-          <Animals item={item} />
+          <AnimalsView item={item} />
         )}
       </Dialog>
     </div>

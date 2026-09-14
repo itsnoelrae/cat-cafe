@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { MenuItem } from "./types";
 import Dialog from "./dialog";
 import Button from "../prime/button";
-import { animals } from "./items";
+import { animals } from "./menu-items";
 import { handlePurchase } from "../handlePurchase";
 
 const ownedAnimals: MenuItem[] = [
@@ -37,7 +37,7 @@ export function AnimalList({
   );
 }
 
-export default function Animals({ item }: { item: MenuItem }) {
+export default function AnimalsView({ item }: { item: MenuItem }) {
   const [selectedAnimal, setSelectedAnimal] = useState<MenuItem | undefined>(
     undefined,
   );

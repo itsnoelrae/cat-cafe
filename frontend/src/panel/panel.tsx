@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import Menu from "./menu";
 import Tabs from "./tabs";
-import { menuItemByType, menuTypes } from "./items";
+import { menuItemByType, menuTypes } from "./menu-items";
 
 export default function PanelView() {
   const [currentTabName, setCurrentTab] = useState("adopt");
