@@ -20,7 +20,7 @@ export default function Dialog({
         (size == "small"
           ? " z-20 top-1/2 left-1/2 -translate-1/2 border border-orange-500 rounded-xl w-60 h-30 p-3 gap-2 shadow-xl"
           : "") +
-        (size == "full" ? " z-10 top-0 left-0 w-80 h-150" : "") +
+        (size == "full" ? " z-10 top-0 left-0 w-79.5 h-150" : "") +
         (isOpen ? "" : " hidden")
       }
     >
