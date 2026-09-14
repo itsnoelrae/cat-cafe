@@ -35,3 +35,30 @@ export const THEMES = {
     text: "#505253",
   },
 };
+
+export type ThemeName = keyof typeof THEMES;
+
+export function ThemeProvider({
+  theme,
+  children,
+}: {
+  theme: ThemeName;
+  children: React.ReactNode;
+}) {
+  const colors = THEMES[theme];
+  return (
+    <div
+      style={
+        {
+          "--color-primary": colors.primary,
+          "--color-secondary": colors.secondary,
+          "--color-background": colors.background,
+          "--color-accent": colors.accent,
+          "--color-text": colors.text,
+        } as React.CSSProperties
+      }
+    >
+      {children}
+    </div>
+  );
+}
