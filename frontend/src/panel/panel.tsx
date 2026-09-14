@@ -7,7 +7,7 @@ import { menuItemByType, menuTypes } from "./menu-items";
 export default function PanelView() {
   const [currentTabName, setCurrentTab] = useState("drink");
   return (
-    <div className="relative flex flex-col w-80 h-150 bg-orange-50">
+    <div className="relative flex flex-col w-79.5 h-150 bg-orange-50">
       <div className="bg-orange-100 p-2 flex flex-col">
         <span className="font-semibold text-2xl">Twitch Cat Cafe</span>
         <span>
