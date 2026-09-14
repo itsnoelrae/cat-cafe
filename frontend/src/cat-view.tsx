@@ -1,14 +1,13 @@
 import { handlePurchase } from "./handlePurchase";
-import Button from "./prime/button";
+import Button from "../prime/button";
 import type { MenuItem } from "./panel/types";
 import { useState } from "react";
-import { TextInput } from "./prime/input";
+import { TextInput } from "../prime/input";
 
 export default function CatView({ animal }: { animal: MenuItem }) {
   const [name, setName] = useState(animal.name);
-  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setName(event.target?.value);
-  };
+  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) =>
+    setName(event.target.value);
   return (
     <div className="flex flex-col gap-6 p-4">
       <div className="flex gap-2 items-center">
