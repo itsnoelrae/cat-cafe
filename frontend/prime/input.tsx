@@ -18,3 +18,30 @@ export function TextInput({
   );
 }
 
+export function Select({
+  name,
+  options,
+  onChange,
+}: {
+  name: string;
+  options: string[];
+  onChange: (value: string) => void;
+}) {
+  return (
+    <div className="flex gap-2">
+      <label htmlFor={name}>{capitalize(name)}</label>
+      <select
+        id={name}
+        name={name}
+        onChange={(event) => onChange(event.target.value)}
+        className="bg-white hover:cursor-pointer"
+      >
+        {options.map((option: string) => (
+          <option key={option} value={option} className="cursor-hover">
+            {option}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
