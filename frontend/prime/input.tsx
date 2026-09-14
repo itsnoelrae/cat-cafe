@@ -1,3 +1,6 @@
+import type React from "react";
+import { capitalize } from "../utils";
+
 export function TextInput({
   value,
   onChange,
@@ -14,3 +17,4 @@ export function TextInput({
     />
   );
 }
+
