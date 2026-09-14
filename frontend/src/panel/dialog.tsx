@@ -16,15 +16,20 @@ export default function Dialog({
   return (
     <div
       className={
-        "flex flex-col absolute z-10 bg-orange-50 cursor-default overflow-auto" +
+        "flex flex-col absolute bg-orange-50 cursor-default overflow-auto" +
         (size == "small"
-          ? " top-1/2 left-1/2 -translate-1/2 border border-orange-500 rounded-xl w-60 h-30 p-3 gap-2"
+          ? " z-20 top-1/2 left-1/2 -translate-1/2 border border-orange-500 rounded-xl w-60 h-30 p-3 gap-2 shadow-xl"
           : "") +
-        (size == "full" ? " top-0 left-0 w-80 h-150 gap-4" : "") +
+        (size == "full" ? " z-10 top-0 left-0 w-80 h-150" : "") +
         (isOpen ? "" : " hidden")
       }
     >
-      <div className="p-2 grid grid-cols-[1fr_auto_1fr] items-center">
+      <div
+        className={
+          "p-2 grid grid-cols-[1fr_auto_1fr] items-center" +
+          (size == "full" ? " bg-orange-100" : "")
+        }
+      >
         {size == "full" ? (
           <MdArrowBack
             className="cursor-pointer"

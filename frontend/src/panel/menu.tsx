@@ -2,16 +2,17 @@ import { useState } from "react";
 
 import Dialog from "./dialog";
 import type { MenuItem } from "./types";
-import { menuTypes } from "./items";
-import Animals from "./animals";
+import { menuTypes } from "./menu-items";
+import AnimalsView from "./animals-view";
 import { capitalize } from "../../utils";
+import CatView from "../cat-view";
 
 function MenuItemButton({ item }: { item: MenuItem }) {
   const [isOpen, setIsOpen] = useState(false);
   return (
     <div
       key={item.key}
-      className="border border-orange-500 cursor-pointer rounded-xl w-32 h-38 flex flex-col items-center bg-white"
+      className="border border-orange-500 cursor-pointer rounded-xl w-32 h-38 flex flex-col items-center bg-white shadow-md active:shadow-none"
       onClick={() => setIsOpen(true)}
     >
       <span className="flex-1 flex items-center">{capitalize(item.name)}</span>
@@ -23,7 +24,11 @@ function MenuItemButton({ item }: { item: MenuItem }) {
         size="full"
         title={menuTypes[item.type].confirmation(item.name)}
       >
-        {item.type == "adopt" ? <></> : <Animals item={item} />}
+        {item.type == "adopt" ? (
+          <CatView animal={item} />
+        ) : (
+          <AnimalsView item={item} />
+        )}
       </Dialog>
     </div>
   );
