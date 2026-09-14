@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { MenuItem } from "./types";
+import type { MenuItem } from "../../types";
 import Dialog from "./dialog";
 import Button from "../../prime/button";
 import { animals } from "./menu-items";

@@ -1,6 +1,6 @@
 import { handlePurchase } from "./handlePurchase";
 import Button from "../prime/button";
-import type { MenuItem } from "./panel/types";
+import type { MenuItem } from "../types";
 import { useState } from "react";
 import { TextInput } from "../prime/input";
 

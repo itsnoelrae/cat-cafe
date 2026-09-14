@@ -1,6 +1,29 @@
 import type React from "react";
 import { capitalize } from "../utils";
 
+export function NumberInput({
+  name,
+  value,
+  onChange,
+}: {
+  name: string;
+  value: number;
+  onChange: (num: number) => void;
+}) {
+  return (
+    <div className="flex gap-2">
+      <label htmlFor={name}>{capitalize(name)}</label>
+      <input
+        id={name}
+        type="number"
+        value={value}
+        onChange={(event) => onChange(event.target.valueAsNumber)}
+        className="bg-white w-20"
+      />
+    </div>
+  );
+}
+
 export function TextInput({
   value,
   onChange,

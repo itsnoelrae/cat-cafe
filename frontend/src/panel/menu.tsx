@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import Dialog from "./dialog";
-import type { MenuItem } from "./types";
+import type { MenuItem } from "../../types";
 import { menuTypes } from "./menu-items";
 import AnimalsView from "./animals-view";
 import { capitalize } from "../../utils";

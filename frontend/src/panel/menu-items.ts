@@ -1,4 +1,4 @@
-import type { MenuItem, MenuInfo } from "./types";
+import type { MenuItem, MenuInfo } from "../../types";
 
 export const menuTypes: Record<string, MenuInfo> = {
   adopt: {
