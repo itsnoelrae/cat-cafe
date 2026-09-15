@@ -1,5 +1,5 @@
-import "./App.css";
 import { Route, Routes } from "react-router-dom";
+import "./App.css";
 import PanelView from "./panel/panel";
 import ConfigView from "./config/config";
 
