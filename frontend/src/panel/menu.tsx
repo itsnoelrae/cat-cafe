@@ -4,7 +4,7 @@ import Dialog from "./dialog";
 import type { MenuItem } from "../../types";
 import { menuTypes } from "./menu-items";
 import AnimalsView from "./animals-view";
-import { capitalize } from "../../utils";
+import { normalize } from "../../utils";
 import CatView from "../cat-view";
 
 function MenuItemButton({ item }: { item: MenuItem }) {
@@ -15,7 +15,7 @@ function MenuItemButton({ item }: { item: MenuItem }) {
       className="border border-orange-500 cursor-pointer rounded-xl w-32 h-38 flex flex-col items-center bg-white shadow-md active:shadow-none"
       onClick={() => setIsOpen(true)}
     >
-      <span className="flex-1 flex items-center">{capitalize(item.name)}</span>
+      <span className="flex-1 flex items-center">{normalize(item.name)}</span>
       <img src={item.img} alt={item.name} className="w-20 h-20" />
       <span>{item.price}</span>
       <Dialog

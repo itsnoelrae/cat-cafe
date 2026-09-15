@@ -1,15 +1,20 @@
 import { useState } from "react";
-import { NumberInput, Select } from "../../prime/input";
+import { NumberInput, Select, TextInput } from "../../prime/input";
 import { ThemeProvider, THEMES, type ThemeName } from "../themes";
+import Button from "../../prime/button";
 
 export default function ConfigView() {
+  const [cafeName, setCafeName] = useState("Cafe");
   const [theme, setTheme] = useState("winter");
   const [drinkPrice, setDrinkPrice] = useState(50);
   const [toyPrice, setToyPrice] = useState(200);
+  const handleSave = () => {};
   return (
     <ThemeProvider theme={theme as ThemeName}>
-      <div className="h-175 flex flex-col gap-4 bg-gray-100 p-4">
+      <div className="h-175 flex flex-col items-start gap-4 bg-gray-100 p-4">
         <span className="font-semibold text-2xl">Open your own cafe!</span>
+
+        <TextInput name="cafe-name" value={cafeName} onChange={setCafeName} />
 
         <Select
           name="theme"
@@ -26,6 +31,9 @@ export default function ConfigView() {
           value={toyPrice}
           onChange={setToyPrice}
         />
+        <Button variant="primary" onClick={handleSave}>
+          Save
+        </Button>
       </div>
     </ThemeProvider>
   );
