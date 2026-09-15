@@ -21,12 +21,12 @@ export function AnimalList({
   return (
     <div className="flex flex-col gap-4 w-full">
       <span className="bg-orange-200">{title}</span>
-      <div className="flex flex-wrap gap-3 px-4">
+      <div className="flex flex-wrap gap-2 px-4">
         {animals.map((animal) => (
           <div
             key={animal.key}
             onClick={() => onClickAnimal(animal)}
-            className="border border-orange-500 cursor-pointer rounded-xl flex flex-col items-start p-2 shadow-md active:shadow-none"
+            className="border border-orange-500 bg-white cursor-pointer rounded-xl flex flex-col items-start p-2 shadow-md active:shadow-none"
           >
             <span>{animal.name}</span>
             <img src={animal.img} alt={animal.name} className="h-30 w-30" />
