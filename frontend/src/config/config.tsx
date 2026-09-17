@@ -51,3 +51,5 @@ export default function ConfigView() {
     </ThemeProvider>
   );
 }
+
+createRoot(document.getElementById("root")!).render(<ConfigView />);
