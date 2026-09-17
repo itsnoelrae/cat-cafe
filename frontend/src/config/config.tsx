@@ -3,6 +3,8 @@ import "../index.css";
 import { NumberInput, Select, TextInput } from "../../prime/input";
 import { ThemeProvider, THEMES, type ThemeName } from "../themes";
 import Button from "../../prime/button";
+import { createRoot } from "react-dom/client";
+import { type TwitchAuth } from "../../auth/types";
 
 export default function ConfigView() {
   const [cafeName, setCafeName] = useState("Cafe");
@@ -13,18 +15,22 @@ export default function ConfigView() {
   const [authData, setAuthData] = useState<any>(null);
 
   useEffect(() => {
-    const twitch = (window as any).Twitch;
-    if (twitch?.ext && window.location.ancestorOrigins?.length > 0) {
-      twitch.ext.onAuthorized((auth: any) => setAuthData(auth));
+    if (Twitch.ext && window.location.ancestorOrigins?.length > 0) {
+      Twitch.ext.onAuthorized((auth: any) => setAuthData(auth));
     } else {
-      setAuthData({ channelId: "12345678", userId: "mock_viewer" });
+      setAuthData({
+        channelId: "12345678",
+        clientId: "123",
+        token: "token",
+        userId: "mock_viewer",
+      });
     }
   }, []);
   if (!authData) return <div style={{ color: "white" }}>Loading Panel...</div>;
 
   return (
     <ThemeProvider theme={theme as ThemeName}>
-      <div className="h-175 flex flex-col items-start gap-4 bg-gray-100 p-4">
+      <div className="h-125 flex flex-col items-start gap-4 bg-gray-100 p-4">
         <span className="font-semibold text-2xl">Open your own cafe!</span>
 
         <TextInput name="cafe-name" value={cafeName} onChange={setCafeName} />
@@ -44,7 +50,7 @@ export default function ConfigView() {
           value={toyPrice}
           onChange={setToyPrice}
         />
-        <Button variant="primary" onClick={handleSave}>
+        <Button variant="primary" onClick={() => handleSave(authData.userId)}>
           Save
         </Button>
       </div>

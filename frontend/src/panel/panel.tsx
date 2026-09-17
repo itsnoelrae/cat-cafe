@@ -4,18 +4,23 @@ import "../index.css";
 import Menu from "./menu";
 import Tabs from "./tabs";
 import { menuItemByType, menuTypes } from "./menu-items";
+import { type TwitchAuth } from "../../auth/types";
 import { createRoot } from "react-dom/client";
 
 export default function PanelView() {
   const [currentTabName, setCurrentTab] = useState("drink");
-  const [authData, setAuthData] = useState<any>(null);
+  const [authData, setAuthData] = useState<TwitchAuth | null>(null);
 
   useEffect(() => {
-    const twitch = (window as any).Twitch;
-    if (twitch?.ext && window.location.ancestorOrigins?.length > 0) {
-      twitch.ext.onAuthorized((auth: any) => setAuthData(auth));
+    if (Twitch?.ext && window.location.ancestorOrigins?.length > 0) {
+      Twitch.ext.onAuthorized((auth: any) => setAuthData(auth));
     } else {
-      setAuthData({ channelId: "12345678", userId: "mock_viewer" });
+      setAuthData({
+        channelId: "12345678",
+        clientId: "123",
+        token: "token",
+        userId: "mock_viewer",
+      });
     }
   }, []);
   if (!authData) return <div style={{ color: "white" }}>Loading Panel...</div>;
