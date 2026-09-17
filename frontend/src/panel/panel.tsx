@@ -1,15 +1,25 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
+import "../index.css";
 import Menu from "./menu";
 import Tabs from "./tabs";
 import { menuItemByType, menuTypes } from "./menu-items";
-
-window.Twitch.ext.onAuthorized((auth) => {
-  console.log("hm", auth.channelId);
-});
+import { createRoot } from "react-dom/client";
 
 export default function PanelView() {
   const [currentTabName, setCurrentTab] = useState("drink");
+  const [authData, setAuthData] = useState<any>(null);
+
+  useEffect(() => {
+    const twitch = (window as any).Twitch;
+    if (twitch?.ext && window.location.ancestorOrigins?.length > 0) {
+      twitch.ext.onAuthorized((auth: any) => setAuthData(auth));
+    } else {
+      setAuthData({ channelId: "12345678", userId: "mock_viewer" });
+    }
+  }, []);
+  if (!authData) return <div style={{ color: "white" }}>Loading Panel...</div>;
+
   return (
     <div className="relative flex flex-col w-79.5 h-125 bg-orange-50">
       <div className="bg-orange-100 p-2 flex flex-col">
@@ -29,3 +39,5 @@ export default function PanelView() {
     </div>
   );
 }
+
+createRoot(document.getElementById("root")!).render(<PanelView />);

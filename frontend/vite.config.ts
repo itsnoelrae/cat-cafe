@@ -22,4 +22,12 @@ export default defineConfig({
       },
     },
   },
+  build: {
+    rollupOptions: {
+      input: {
+        panel: "./panel.html",
+        config: "./config.html",
+      },
+    },
+  },
 });

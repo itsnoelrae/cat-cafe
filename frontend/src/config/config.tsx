@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import "../index.css";
 import { NumberInput, Select, TextInput } from "../../prime/input";
 import { ThemeProvider, THEMES, type ThemeName } from "../themes";
 import Button from "../../prime/button";
@@ -9,6 +10,18 @@ export default function ConfigView() {
   const [drinkPrice, setDrinkPrice] = useState(50);
   const [toyPrice, setToyPrice] = useState(200);
   const handleSave = () => {};
+  const [authData, setAuthData] = useState<any>(null);
+
+  useEffect(() => {
+    const twitch = (window as any).Twitch;
+    if (twitch?.ext && window.location.ancestorOrigins?.length > 0) {
+      twitch.ext.onAuthorized((auth: any) => setAuthData(auth));
+    } else {
+      setAuthData({ channelId: "12345678", userId: "mock_viewer" });
+    }
+  }, []);
+  if (!authData) return <div style={{ color: "white" }}>Loading Panel...</div>;
+
   return (
     <ThemeProvider theme={theme as ThemeName}>
       <div className="h-175 flex flex-col items-start gap-4 bg-gray-100 p-4">
