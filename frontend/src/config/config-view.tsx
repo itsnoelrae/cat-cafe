@@ -5,14 +5,25 @@ import { ThemeProvider, THEMES, type ThemeName } from "../themes";
 import Button from "../../prime/button";
 import { createRoot } from "react-dom/client";
 import { type TwitchAuth } from "../../auth/types";
+// import { supabase } from "../../../backend/utils/supabase";
+
+const ID = "REPLACE WITH REAL SOON";
+async function handleSave(userId: string) {
+  // const broadcasterSettings = await supabase
+  //   .from("broadcasters")
+  //   .select("*")
+  //   .eq("id", ID);
+  if (userId != undefined) {
+    console.log(`there is no broadcaster with id ${userId}`);
+  } //if else, supbase insert
+}
 
 export default function ConfigView() {
   const [cafeName, setCafeName] = useState("Cafe");
   const [theme, setTheme] = useState("winter");
   const [drinkPrice, setDrinkPrice] = useState(50);
   const [toyPrice, setToyPrice] = useState(200);
-  const handleSave = () => {};
-  const [authData, setAuthData] = useState<any>(null);
+  const [authData, setAuthData] = useState<TwitchAuth | null>(null);
 
   useEffect(() => {
     if (Twitch.ext && window.location.ancestorOrigins?.length > 0) {
