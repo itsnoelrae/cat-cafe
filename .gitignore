@@ -24,3 +24,5 @@ dist-ssr
 *.sw?
 
 .env
+backend/localhost+1-key.pem
+backend/localhost+1.pem

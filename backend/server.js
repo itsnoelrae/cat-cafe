@@ -1,23 +1,33 @@
 import dotenv from "dotenv";
 import express from "express";
-import http from "http";
+import https from "https";
+import fs from "fs";
+import path from "path";
 import { Server } from "socket.io";
 import cors from "cors";
 import jwt from "jsonwebtoken";
+import { fileURLToPath } from "url";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 dotenv.config();
 
-const app = express();
-const server = http.createServer(app);
-
 const corsOptions = {
-  origin: "http://localhost:5173", // Replace with your frontend URL
+  origin: "https://localhost:5173",
   methods: ["GET", "POST"],
 };
 
+const app = express();
 app.use(cors(corsOptions));
 app.use(express.json());
 
+const sslOptions = {
+  key: fs.readFileSync(path.resolve(__dirname, "localhost+1-key.pem")),
+  cert: fs.readFileSync(path.resolve(__dirname, "localhost+1.pem")),
+};
+
+const server = https.createServer(sslOptions, app);
 const io = new Server(server, { cors: corsOptions });
 
 io.on("connection", (socket) => {
@@ -33,7 +43,6 @@ io.on("connection", (socket) => {
 
 // Twitch JWT Verification Middleware
 // This function talks to Twitch
-// IMPLEMENT:
 const verifyTwitchJWT = (req, res, next) => {
   const authHeader = req.headers.authorization;
   if (!authHeader) {
@@ -56,6 +65,10 @@ const verifyTwitchJWT = (req, res, next) => {
 
 app.get("/api/health", (req, res) => {
   res.json({ status: "Backend is connected!" });
+});
+
+app.post("/api/save-config", verifyTwitchJWT, (req, res) => {
+  console.log("backend being called");
 });
 
 // Bits Transaction Webhook

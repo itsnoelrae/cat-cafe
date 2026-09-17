@@ -5,7 +5,7 @@ import { ThemeProvider, THEMES, type ThemeName } from "../themes";
 import Button from "../../prime/button";
 import { createRoot } from "react-dom/client";
 import { type TwitchAuth } from "../../auth/types";
-// import { supabase } from "../../../backend/utils/supabase";
+import { type Broadcaster } from "../../auth/broadcaster";
 
 const ID = "REPLACE WITH REAL SOON";
 async function handleSave(userId: string) {
