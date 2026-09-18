@@ -5,17 +5,17 @@ import { ThemeProvider, THEMES, type ThemeName } from "../themes";
 import Button from "../../prime/button";
 import { createRoot } from "react-dom/client";
 import { type TwitchAuth } from "../../auth/types";
-import { type Broadcaster } from "../../auth/broadcaster";
+import { type BroadcasterSettings } from "../../auth/broadcaster";
 
-const ID = "REPLACE WITH REAL SOON";
-async function handleSave(userId: string) {
-  // const broadcasterSettings = await supabase
-  //   .from("broadcasters")
-  //   .select("*")
-  //   .eq("id", ID);
-  if (userId != undefined) {
-    console.log(`there is no broadcaster with id ${userId}`);
-  } //if else, supbase insert
+async function handleSave(
+  authData: TwitchAuth,
+  broadcaster: BroadcasterSettings,
+) {
+  fetch("https://localhost:8080/api/save-config", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${authData.token}` },
+    body: JSON.stringify(broadcaster),
+  });
 }
 
 export default function ConfigView() {
@@ -39,6 +39,15 @@ export default function ConfigView() {
   }, []);
   if (!authData) return <div style={{ color: "white" }}>Loading Panel...</div>;
 
+  const broadcaster: BroadcasterSettings = {
+    id: authData.userId,
+    cafeName: cafeName,
+    itemIds: [],
+    baseDrinkPrice: drinkPrice,
+    baseToyPrice: toyPrice,
+    animalIds: [],
+  };
+
   return (
     <ThemeProvider theme={theme as ThemeName}>
       <div className="h-125 flex flex-col items-start gap-4 bg-gray-100 p-4">
@@ -61,7 +70,10 @@ export default function ConfigView() {
           value={toyPrice}
           onChange={setToyPrice}
         />
-        <Button variant="primary" onClick={() => handleSave(authData.userId)}>
+        <Button
+          variant="primary"
+          onClick={() => handleSave(authData, broadcaster)}
+        >
           Save
         </Button>
       </div>

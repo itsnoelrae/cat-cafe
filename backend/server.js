@@ -7,6 +7,7 @@ import { Server } from "socket.io";
 import cors from "cors";
 import jwt from "jsonwebtoken";
 import { fileURLToPath } from "url";
+import { supabase } from "./utils/supabase.ts";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -67,8 +68,22 @@ app.get("/api/health", (req, res) => {
   res.json({ status: "Backend is connected!" });
 });
 
-app.post("/api/save-config", verifyTwitchJWT, (req, res) => {
-  console.log("backend being called");
+app.post("/api/save-config", verifyTwitchJWT, async (req, res) => {
+  try {
+    const { data: settings, error } = await supabase
+      .from("broadcaster-settings")
+      .upsert({ id: req.twitchData.user_id, joined_at: new Date() })
+      .select();
+    console.log(settings, error);
+
+    if (error) {
+      return res.status(500).json({ error: error.message });
+    }
+    return res.status(200).json({ success: true, settings });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: "Internal server error" });
+  }
 });
 
 // Bits Transaction Webhook

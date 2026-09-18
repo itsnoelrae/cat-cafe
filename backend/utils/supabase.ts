@@ -4,6 +4,6 @@ import dotenv from "dotenv";
 dotenv.config();
 
 const supabaseUrl = process.env.VITE_SUPABASE_URL ?? "";
-const supabaseKey = process.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? "";
+const supabaseKey = process.env.VITE_SUPABASE_SECRET_KEY ?? "";
 
 export const supabase = createClient(supabaseUrl, supabaseKey);
