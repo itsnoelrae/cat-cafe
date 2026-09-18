@@ -1,5 +1,6 @@
-export function capitalize(str: string) {
+export function normalize(str: string) {
   return str
+    .replace("-", " ")
     .split(" ")
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join(" ");
