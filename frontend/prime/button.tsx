@@ -16,10 +16,10 @@ export default function Button({
       className={
         "px-2 py-1 rounded-md active:shadow-none active:translate-y-px shadow-md" +
         (variant == "primary" && !disabled
-          ? " bg-orange-500 text-white hover:cursor-pointer"
+          ? " bg-primary text-white hover:cursor-pointer"
           : "") +
         (variant == "secondary" && !disabled
-          ? " bg-orange-100 hover:cursor-pointer"
+          ? " bg-secondary hover:cursor-pointer"
           : "") +
         (disabled ? " bg-gray-200 hover:cursor-not-allowed" : "")
       }

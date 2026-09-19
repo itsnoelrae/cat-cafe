@@ -32,6 +32,15 @@
   }
 }
 
+@theme {
+  /* default theme is winter */
+  --color-primary: #678494;
+  --color-secondary: #acc739;
+  --color-background: #ebeff5;
+  --color-accent: #c2b5dc;
+  --color-text: #515d71;
+}
+
 @media (prefers-color-scheme: dark) {
   :root {
     --text: #9ca3af;

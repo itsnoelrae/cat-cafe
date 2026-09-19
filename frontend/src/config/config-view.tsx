@@ -92,7 +92,7 @@ export default function ConfigView() {
 
   return (
     <ThemeProvider theme={cafeTheme as ThemeName}>
-      <div className="h-125 flex flex-col items-start gap-4 bg-gray-100 p-4">
+      <div className="h-125 flex flex-col items-start gap-4 bg-background p-4">
         <span className="font-semibold text-2xl">Open your own cafe!</span>
 
         <TextInput name="cafe-name" value={cafeName} onChange={setCafeName} />

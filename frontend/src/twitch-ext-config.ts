@@ -1,11 +1,10 @@
 import { useEffect, useState } from "react";
-import { THEMES, type ThemeName } from "./themes";
+import { DEFAULT_THEME, THEMES, type ThemeName } from "./themes";
 import { useBroadcastersName } from "../auth/broadcaster";
 
 type CafeConfig = { cafeName: string; cafeTheme: ThemeName };
 type StoredConfig = Partial<CafeConfig>;
 const CONFIG_VERSION = "1";
-const DEFAULT_THEME: ThemeName = "winter";
 const defaultCafeName = (broadcasterName: string) =>
   `${broadcasterName}'s Cat Cafe`;
 
