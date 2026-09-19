@@ -10,8 +10,8 @@ function Tab({
   return (
     <span
       className={
-        "border border-orange-400 w-full hover:cursor-pointer" +
-        (isCurrentTab ? " bg-orange-500" : "")
+        "border border-primary border-t-secondary w-full hover:cursor-pointer" +
+        (isCurrentTab ? " bg-primary text-background" : "")
       }
       onClick={onClick}
     >
@@ -30,7 +30,7 @@ export default function Tabs({
   setCurrentTab: (tab: string) => void;
 }) {
   return (
-    <div className="flex justify-around bg-orange-200">
+    <div className="flex justify-around bg-secondary">
       {tabs.map((tab, idx) => (
         <Tab
           key={idx}

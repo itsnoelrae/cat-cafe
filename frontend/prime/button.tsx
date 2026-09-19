@@ -1,12 +1,12 @@
 export default function Button({
   onClick,
   variant,
-  disabled,
+  disabled = false,
   children,
 }: {
   onClick: () => void;
   variant: "primary" | "secondary";
-  disabled: boolean;
+  disabled?: boolean;
   children: React.ReactNode;
 }) {
   return (

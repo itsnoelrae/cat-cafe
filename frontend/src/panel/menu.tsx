@@ -12,7 +12,7 @@ function MenuItemButton({ item }: { item: MenuItem }) {
   return (
     <div
       key={item.key}
-      className="border border-orange-500 cursor-pointer rounded-xl w-32 h-38 flex flex-col items-center bg-white shadow-md active:shadow-none"
+      className="border border-accent cursor-pointer rounded-xl w-32 h-38 flex flex-col items-center bg-white shadow-md active:shadow-none"
       onClick={() => setIsOpen(true)}
     >
       <span className="flex-1 flex items-center">{normalize(item.name)}</span>
@@ -37,7 +37,7 @@ function MenuItemButton({ item }: { item: MenuItem }) {
 export default function Menu({ items }: { items: MenuItem[] }) {
   return (
     <div className="overflow-auto">
-      <div className="border border-orange-500 rounded-2xl flex flex-wrap p-3 gap-3 m-3 justify-center">
+      <div className="border border-accent rounded-2xl flex flex-wrap p-3 gap-3 m-3 justify-center">
         {items.map((item, idx) => (
           <MenuItemButton key={idx} item={item} />
         ))}
