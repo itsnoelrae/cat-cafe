@@ -60,12 +60,12 @@ export function TextInput({
 
 export function Select({
   name,
-  selected,
+  value,
   options,
   onChange,
 }: {
   name: string;
-  selected: string;
+  value: string;
   options: string[];
   onChange: (value: string) => void;
 }) {
@@ -75,16 +75,12 @@ export function Select({
       <select
         id={name}
         name={name}
+        value={value}
         onChange={(event) => onChange(event.target.value)}
         className="bg-white hover:cursor-pointer h-8"
       >
         {options.map((option: string) => (
-          <option
-            key={option}
-            value={option}
-            selected={selected == option}
-            className="cursor-hover"
-          >
+          <option key={option} value={option} className="cursor-hover">
             {option}
           </option>
         ))}

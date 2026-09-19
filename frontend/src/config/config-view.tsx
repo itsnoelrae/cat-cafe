@@ -6,7 +6,7 @@ import Button from "../../prime/button";
 import { createRoot } from "react-dom/client";
 import { type TwitchAuth } from "../../auth/types";
 import { type BroadcasterSettings } from "../../auth/broadcaster";
-import { useCafeConfig, writeConfig } from "../config";
+import { useCafeConfig, writeConfig } from "../twitch-ext-config";
 
 async function handleSave(
   authData: TwitchAuth,
@@ -35,6 +35,7 @@ export default function ConfigView() {
   const [drinkPrice, setDrinkPrice] = useState(50);
   const [toyPrice, setToyPrice] = useState(200);
   const [authData, setAuthData] = useState<TwitchAuth | null>(null);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     setCafeName(config.cafeName);
@@ -54,6 +55,29 @@ export default function ConfigView() {
       });
     }
   }, []);
+
+  useEffect(() => {
+    if (!authData) return;
+    (async () => {
+      try {
+        const res = await fetch("https://localhost:8080/api/get-config", {
+          headers: {
+            Authorization: `Bearer ${authData.token}`,
+          },
+        });
+        if (!res.ok) throw new Error(`get-config failed ${res.status}`);
+        const { data } = await res.json();
+        if (data) {
+          setDrinkPrice(data.base_drink_price);
+          setToyPrice(data.base_toy_price);
+        }
+        setLoaded(true);
+      } catch (err) {
+        console.error(err);
+      }
+    })();
+  }, [authData]);
+
   if (!authData) return <div style={{ color: "white" }}>Loading Panel...</div>;
 
   const broadcaster: BroadcasterSettings = {
@@ -75,7 +99,7 @@ export default function ConfigView() {
 
         <Select
           name="theme"
-          selected={cafeTheme}
+          value={cafeTheme}
           options={Object.keys(THEMES)}
           onChange={setCafeTheme}
         />
@@ -91,6 +115,7 @@ export default function ConfigView() {
         />
         <Button
           variant="primary"
+          disabled={!loaded}
           onClick={() => handleSave(authData, broadcaster)}
         >
           Save

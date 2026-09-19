@@ -68,6 +68,22 @@ app.get("/api/health", (req, res) => {
   res.json({ status: "Backend is connected!" });
 });
 
+app.get("/api/get-config", verifyTwitchJWT, async (req, res) => {
+  try {
+    console.log(req.twitchData);
+    const { data, error } = await supabase
+      .from("broadcaster-settings")
+      .select("base_drink_price, base_toy_price")
+      .eq("id", req.twitchData.channel_id);
+
+    if (error) return res.status(500).json({ error: error.message });
+    return res.status(200).json({ success: true, data: data[0] ?? null });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: "Internal server error" });
+  }
+});
+
 app.post("/api/save-config", verifyTwitchJWT, async (req, res) => {
   try {
     const { channel_id, role } = req.twitchData;
