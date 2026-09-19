@@ -6,11 +6,16 @@ import Button from "../../prime/button";
 import { createRoot } from "react-dom/client";
 import { type TwitchAuth } from "../../auth/types";
 import { type BroadcasterSettings } from "../../auth/broadcaster";
+import { useCafeConfig, writeConfig } from "../config";
 
 async function handleSave(
   authData: TwitchAuth,
   broadcaster: BroadcasterSettings,
 ) {
+  writeConfig({
+    cafeName: broadcaster.cafeName,
+    cafeTheme: broadcaster.cafeTheme,
+  });
   fetch("https://localhost:8080/api/save-config", {
     method: "POST",
     headers: { Authorization: `Bearer ${authData.token}` },
@@ -19,11 +24,19 @@ async function handleSave(
 }
 
 export default function ConfigView() {
-  const [cafeName, setCafeName] = useState("Cafe");
-  const [theme, setTheme] = useState("winter");
+  const config = useCafeConfig();
+  const [cafeName, setCafeName] = useState(config.cafeName);
+  // Usually it should be useState<ThemeName>, but then passing in the setter
+  // gets complicated later in for the Select component.
+  const [cafeTheme, setCafeTheme] = useState(config.cafeTheme as string);
   const [drinkPrice, setDrinkPrice] = useState(50);
   const [toyPrice, setToyPrice] = useState(200);
   const [authData, setAuthData] = useState<TwitchAuth | null>(null);
+
+  useEffect(() => {
+    setCafeName(config.cafeName);
+    setCafeTheme(config.cafeTheme);
+  }, [config.cafeName, config.cafeTheme]);
 
   useEffect(() => {
     if (Twitch.ext && window.location.ancestorOrigins?.length > 0) {
@@ -34,6 +47,7 @@ export default function ConfigView() {
         clientId: "123",
         token: "token",
         userId: "mock_viewer",
+        helixToken: "helix_token",
       });
     }
   }, []);
@@ -42,6 +56,7 @@ export default function ConfigView() {
   const broadcaster: BroadcasterSettings = {
     id: authData.userId,
     cafeName: cafeName,
+    cafeTheme: cafeTheme as ThemeName,
     itemIds: [],
     baseDrinkPrice: drinkPrice,
     baseToyPrice: toyPrice,
@@ -49,7 +64,7 @@ export default function ConfigView() {
   };
 
   return (
-    <ThemeProvider theme={theme as ThemeName}>
+    <ThemeProvider theme={cafeTheme as ThemeName}>
       <div className="h-125 flex flex-col items-start gap-4 bg-gray-100 p-4">
         <span className="font-semibold text-2xl">Open your own cafe!</span>
 
@@ -58,7 +73,7 @@ export default function ConfigView() {
         <Select
           name="theme"
           options={Object.keys(THEMES)}
-          onChange={setTheme}
+          onChange={setCafeTheme}
         />
         <NumberInput
           name="Base Drink Price"
