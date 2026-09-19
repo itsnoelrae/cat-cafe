@@ -40,6 +40,7 @@ function useStoredConfig() {
   const [config, setConfig] = useState<StoredConfig>(readStoredConfig);
   useEffect(() => {
     Twitch.ext.configuration.onChanged(() => setConfig(readStoredConfig()));
+    setConfig(readStoredConfig());
   }, []);
   return config;
 }

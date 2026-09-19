@@ -26,8 +26,8 @@ async function handleSave(
 export default function ConfigView() {
   const config = useCafeConfig();
   const [cafeName, setCafeName] = useState(config.cafeName);
-  // Usually it should be useState<ThemeName>, but then passing in the setter
-  // gets complicated later in for the Select component.
+  // Usually it should be useState<ThemeName>, but then passing the setter
+  // gets complicated for the Select component.
   const [cafeTheme, setCafeTheme] = useState(config.cafeTheme as string);
   const [drinkPrice, setDrinkPrice] = useState(50);
   const [toyPrice, setToyPrice] = useState(200);
@@ -72,6 +72,7 @@ export default function ConfigView() {
 
         <Select
           name="theme"
+          selected={cafeTheme}
           options={Object.keys(THEMES)}
           onChange={setCafeTheme}
         />
