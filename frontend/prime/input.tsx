@@ -49,7 +49,10 @@ export function TextInput({
         type="text"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="bg-white border border-orange-400 w-30 px-2 py-1 rounded-md"
+        className={
+          "bg-white border border-orange-400 px-2 py-1 rounded-md" +
+          (variant == "vertical" ? " w-30" : " w-60")
+        }
       />
     </div>
   );

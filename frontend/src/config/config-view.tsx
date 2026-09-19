@@ -18,7 +18,10 @@ async function handleSave(
   });
   fetch("https://localhost:8080/api/save-config", {
     method: "POST",
-    headers: { Authorization: `Bearer ${authData.token}` },
+    headers: {
+      Authorization: `Bearer ${authData.token}`,
+      "Content-Type": "application/json",
+    },
     body: JSON.stringify(broadcaster),
   });
 }

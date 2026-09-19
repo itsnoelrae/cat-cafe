@@ -70,16 +70,27 @@ app.get("/api/health", (req, res) => {
 
 app.post("/api/save-config", verifyTwitchJWT, async (req, res) => {
   try {
-    const { data: settings, error } = await supabase
+    const { channel_id, role } = req.twitchData;
+    if (role !== "broadcaster") {
+      return res
+        .status(403)
+        .json({ error: "Only the broadcaster can save settings" });
+    }
+
+    const { data, error } = await supabase
       .from("broadcaster-settings")
-      .upsert({ id: req.twitchData.user_id, joined_at: new Date() })
+      .upsert({
+        id: channel_id,
+        base_drink_price: req.body.baseDrinkPrice,
+        base_toy_price: req.body.baseToyPrice,
+        updated_at: new Date(),
+      })
       .select();
-    console.log(settings, error);
 
     if (error) {
       return res.status(500).json({ error: error.message });
     }
-    return res.status(200).json({ success: true, settings });
+    return res.status(200).json({ success: true, data });
   } catch (err) {
     console.error(err);
     return res.status(500).json({ error: "Internal server error" });
