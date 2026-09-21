@@ -1,4 +1,4 @@
-import type { MenuItem } from "../types";
+import type { MenuItem } from "../../types";
 
 export async function handlePurchase(item: MenuItem) {
   const TEST_TOKEN = "test_token"; // replace with real test token

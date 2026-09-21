@@ -1,4 +1,4 @@
-import { handlePurchase } from "./handlePurchase";
+import { handlePurchase } from "./api/handlePurchase";
 import Button from "../prime/button";
 import type { MenuItem } from "../types";
 import { useState } from "react";

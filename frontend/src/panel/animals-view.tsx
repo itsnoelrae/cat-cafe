@@ -3,7 +3,7 @@ import type { MenuItem } from "../../types";
 import Dialog from "./dialog";
 import Button from "../../prime/button";
 import { animals } from "./menu-items";
-import { handlePurchase } from "../handlePurchase";
+import { handlePurchase } from "../api/handlePurchase";
 
 const ownedAnimals: MenuItem[] = [
   { key: 0, type: "adopt", price: 0, name: "Owned", joined: new Date() },

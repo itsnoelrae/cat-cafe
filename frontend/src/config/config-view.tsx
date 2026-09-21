@@ -4,27 +4,9 @@ import { NumberInput, Select, TextInput } from "../../prime/input";
 import { ThemeProvider, THEMES, type ThemeName } from "../themes";
 import Button from "../../prime/button";
 import { createRoot } from "react-dom/client";
-import { type TwitchAuth } from "../../auth/types";
-import { type BroadcasterSettings } from "../../auth/broadcaster";
-import { useCafeConfig, writeConfig } from "../twitch-ext-config";
-
-async function handleSave(
-  authData: TwitchAuth,
-  broadcaster: BroadcasterSettings,
-) {
-  writeConfig({
-    cafeName: broadcaster.cafeName,
-    cafeTheme: broadcaster.cafeTheme,
-  });
-  fetch("https://localhost:8080/api/save-config", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${authData.token}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(broadcaster),
-  });
-}
+import { type TwitchAuth, type BroadcasterSettings } from "../../auth/types";
+import { useCafeConfig } from "../twitch-ext-config";
+import { getSettings, saveSettings } from "../api/config";
 
 export default function ConfigView() {
   const config = useCafeConfig();
@@ -60,13 +42,7 @@ export default function ConfigView() {
     if (!authData) return;
     (async () => {
       try {
-        const res = await fetch("https://localhost:8080/api/get-config", {
-          headers: {
-            Authorization: `Bearer ${authData.token}`,
-          },
-        });
-        if (!res.ok) throw new Error(`get-config failed ${res.status}`);
-        const { data } = await res.json();
+        const data = await getSettings(authData);
         if (data) {
           setDrinkPrice(data.base_drink_price);
           setToyPrice(data.base_toy_price);
@@ -80,14 +56,14 @@ export default function ConfigView() {
 
   if (!authData) return <div style={{ color: "white" }}>Loading Panel...</div>;
 
-  const broadcaster: BroadcasterSettings = {
-    id: authData.userId,
+  const settings: BroadcasterSettings = {
+    id: authData.channelId,
     cafeName: cafeName,
     cafeTheme: cafeTheme as ThemeName,
-    itemIds: [],
     baseDrinkPrice: drinkPrice,
     baseToyPrice: toyPrice,
     animalIds: [],
+    disabledItemIds: [],
   };
 
   return (
@@ -116,7 +92,7 @@ export default function ConfigView() {
         <Button
           variant="primary"
           disabled={!loaded}
-          onClick={() => handleSave(authData, broadcaster)}
+          onClick={() => saveSettings(authData, settings)}
         >
           Save
         </Button>
