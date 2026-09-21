@@ -1,4 +1,12 @@
-export const THEMES = {
+interface ThemeColors {
+  primary: string;
+  secondary: string;
+  background: string;
+  accent: string;
+  text: string;
+}
+
+export const THEMES: Record<string, ThemeColors> = {
   winter: {
     primary: "#678494",
     secondary: "#acc739",
@@ -37,17 +45,19 @@ export const THEMES = {
 };
 
 export type ThemeName = keyof typeof THEMES;
+export const DEFAULT_THEME: ThemeName = "winter";
 
 export function ThemeProvider({
   theme,
   children,
 }: {
-  theme: ThemeName;
+  theme: ThemeName | undefined;
   children: React.ReactNode;
 }) {
-  const colors = THEMES[theme];
+  const colors = THEMES[theme ?? DEFAULT_THEME];
   return (
     <div
+      className="text-text contents"
       style={
         {
           "--color-primary": colors.primary,

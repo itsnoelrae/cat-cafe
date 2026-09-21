@@ -17,7 +17,7 @@ export function NumberInput({
         type="number"
         value={value}
         onChange={(event) => onChange(event.target.valueAsNumber)}
-        className="bg-white w-20 px-2 py-1 rounded-md"
+        className="bg-white border border-secondary w-20 px-2 py-1 rounded-md"
       />
     </div>
   );
@@ -49,7 +49,10 @@ export function TextInput({
         type="text"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="bg-white border border-orange-400 w-30 px-2 py-1 rounded-md"
+        className={
+          "bg-white border border-secondary px-2 py-1 rounded-md" +
+          (variant == "vertical" ? " w-30" : " w-60")
+        }
       />
     </div>
   );
@@ -57,10 +60,12 @@ export function TextInput({
 
 export function Select({
   name,
+  value,
   options,
   onChange,
 }: {
   name: string;
+  value: string;
   options: string[];
   onChange: (value: string) => void;
 }) {
@@ -70,8 +75,9 @@ export function Select({
       <select
         id={name}
         name={name}
+        value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="bg-white hover:cursor-pointer h-8"
+        className="bg-white border border-secondary hover:cursor-pointer h-8"
       >
         {options.map((option: string) => (
           <option key={option} value={option} className="cursor-hover">
