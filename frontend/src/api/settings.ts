@@ -1,5 +1,4 @@
 import type { BroadcasterSettings, TwitchAuth } from "../../auth/types";
-import type { MenuItem } from "../../types";
 import { writeConfig } from "../twitch-ext-config";
 
 const API_URL = "https://localhost:8080/";
@@ -17,7 +16,8 @@ async function request(
     },
   });
   if (!res.ok) throw new Error(`${path} failed: ${res.status}`);
-  return res.json();
+  const json = await res.json();
+  return json.data;
 }
 
 export function getSettings(authData: TwitchAuth) {
@@ -36,4 +36,8 @@ export function saveSettings(
     cafeName: settings.cafeName,
     cafeTheme: settings.cafeTheme,
   });
+}
+
+export function getItems(authData: TwitchAuth) {
+  return request("api/get-items", authData);
 }

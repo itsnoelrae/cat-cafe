@@ -6,7 +6,7 @@ import Button from "../../prime/button";
 import { createRoot } from "react-dom/client";
 import { type TwitchAuth, type BroadcasterSettings } from "../../auth/types";
 import { useCafeConfig } from "../twitch-ext-config";
-import { getSettings, saveSettings } from "../api/config";
+import { getItems, getSettings, saveSettings } from "../api/settings";
 
 export default function ConfigView() {
   const config = useCafeConfig();
@@ -16,6 +16,8 @@ export default function ConfigView() {
   const [cafeTheme, setCafeTheme] = useState(config.cafeTheme as string);
   const [drinkPrice, setDrinkPrice] = useState(50);
   const [toyPrice, setToyPrice] = useState(200);
+  const [items, setItems] = useState([]);
+  const [disabledItemIds, setDisabledItemIds] = useState([]);
   const [authData, setAuthData] = useState<TwitchAuth | null>(null);
   const [loaded, setLoaded] = useState(false);
 
@@ -42,10 +44,13 @@ export default function ConfigView() {
     if (!authData) return;
     (async () => {
       try {
+        const items = await getItems(authData);
+        setItems(items);
         const data = await getSettings(authData);
         if (data) {
           setDrinkPrice(data.base_drink_price);
           setToyPrice(data.base_toy_price);
+          setDisabledItemIds(data.disabled_item_ids);
         }
         setLoaded(true);
       } catch (err) {
@@ -71,24 +76,37 @@ export default function ConfigView() {
       <div className="h-125 flex flex-col items-start gap-4 bg-background p-4">
         <span className="font-semibold text-2xl">Open your own cafe!</span>
 
-        <TextInput name="cafe-name" value={cafeName} onChange={setCafeName} />
+        <div className="flex gap-4">
+          <div className="flex flex-col gap-2">
+            <TextInput
+              name="cafe-name"
+              value={cafeName}
+              onChange={setCafeName}
+            />
 
-        <Select
-          name="theme"
-          value={cafeTheme}
-          options={Object.keys(THEMES)}
-          onChange={setCafeTheme}
-        />
-        <NumberInput
-          name="Base Drink Price"
-          value={drinkPrice}
-          onChange={setDrinkPrice}
-        />
-        <NumberInput
-          name="Base Toy Price"
-          value={toyPrice}
-          onChange={setToyPrice}
-        />
+            <Select
+              name="theme"
+              value={cafeTheme}
+              options={Object.keys(THEMES)}
+              onChange={setCafeTheme}
+            />
+            <NumberInput
+              name="Base Drink Price"
+              value={drinkPrice}
+              onChange={setDrinkPrice}
+            />
+            <NumberInput
+              name="Base Toy Price"
+              value={toyPrice}
+              onChange={setToyPrice}
+            />
+          </div>
+          <div className="flex flex-col gap-2">
+            {items.map((item) => (
+              <span>{item.name}</span>
+            ))}
+          </div>
+        </div>
         <Button
           variant="primary"
           disabled={!loaded}
