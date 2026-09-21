@@ -57,7 +57,7 @@ export function ThemeProvider({
   const colors = THEMES[theme ?? DEFAULT_THEME];
   return (
     <div
-      className="text-text"
+      className="text-text contents"
       style={
         {
           "--color-primary": colors.primary,
