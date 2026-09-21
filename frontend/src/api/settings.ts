@@ -15,8 +15,8 @@ async function request(
       ...(init.body ? { "Content-Type": "application/json" } : {}),
     },
   });
-  if (!res.ok) throw new Error(`${path} failed: ${res.status}`);
   const json = await res.json();
+  if (!res.ok) throw new Error(`${res.status} ${path} failed: ${json.error}`);
   return json.data;
 }
 
@@ -40,4 +40,8 @@ export function saveSettings(
 
 export function getItems(authData: TwitchAuth) {
   return request("api/get-items", authData);
+}
+
+export function getDisabledItems(authData: TwitchAuth) {
+  return request("api/get-disabled-items", authData);
 }

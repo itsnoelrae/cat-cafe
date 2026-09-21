@@ -108,15 +108,32 @@ app.post("/api/save-config", verifyTwitchJWT, async (req, res) => {
         updated_at: new Date(),
       })
       .select();
+    if (error) return fail(res, error);
 
-    if (error) {
-      return res.status(500).json({ error: error.message });
     }
-    return res.status(200).json({ success: true, data });
+
+    return success(res, data);
+  } catch (err) {
+    throwServerError(res, err);
+  }
+});
 
 app.get("/api/get-items", verifyTwitchJWT, async (req, res) => {
   try {
     const { data, error } = await supabase.from("items").select("*");
+    if (error) return fail(res, error);
+    return success(res, data);
+  } catch (err) {
+    throwServerError(res, err);
+  }
+});
+
+app.get("/api/get-disabled-items", verifyTwitchJWT, async (req, res) => {
+  try {
+    const { data, error } = await supabase
+      .from("disabled-items")
+      .select("item_id")
+      .eq("broadcaster_id", req.twitchData.channel_id);
     if (error) return fail(res, error);
     return success(res, data);
   } catch (err) {

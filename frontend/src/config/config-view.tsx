@@ -6,7 +6,12 @@ import Button from "../../prime/button";
 import { createRoot } from "react-dom/client";
 import { type TwitchAuth, type BroadcasterSettings } from "../../auth/types";
 import { useCafeConfig } from "../twitch-ext-config";
-import { getItems, getSettings, saveSettings } from "../api/settings";
+import {
+  getDisabledItems,
+  getItems,
+  getSettings,
+  saveSettings,
+} from "../api/settings";
 
 export default function ConfigView() {
   const config = useCafeConfig();
@@ -46,11 +51,12 @@ export default function ConfigView() {
       try {
         const items = await getItems(authData);
         setItems(items);
+        const disabledItemIds = await getDisabledItems(authData);
+        setDisabledItemIds(disabledItemIds);
         const data = await getSettings(authData);
         if (data) {
           setDrinkPrice(data.base_drink_price);
           setToyPrice(data.base_toy_price);
-          setDisabledItemIds(data.disabled_item_ids);
         }
         setLoaded(true);
       } catch (err) {
@@ -101,9 +107,16 @@ export default function ConfigView() {
               onChange={setToyPrice}
             />
           </div>
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col items-start bg-white border border-accent p-2 rounded-md">
             {items.map((item) => (
-              <span>{item.name}</span>
+              <span
+                key={item.id}
+                className={
+                  disabledItemIds.includes(item.id) ? "text-secondary" : ""
+                }
+              >
+                {item.name}
+              </span>
             ))}
           </div>
         </div>
