@@ -17,7 +17,7 @@ function MenuItemButton({ item }: { item: MenuItem }) {
     >
       <span className="flex-1 flex items-center">{normalize(item.name)}</span>
       <img src={item.img} alt={item.name} className="w-20 h-20" />
-      <span>{item.price}</span>
+      <span>{item.base_price}</span>
       <Dialog
         isOpen={isOpen}
         onBack={() => setIsOpen(false)}

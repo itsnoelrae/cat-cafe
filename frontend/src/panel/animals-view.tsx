@@ -6,7 +6,7 @@ import { animals } from "./menu-items";
 import { handlePurchase } from "../api/handlePurchase";
 
 const ownedAnimals: MenuItem[] = [
-  { key: 0, type: "adopt", price: 0, name: "Owned", joined: new Date() },
+  { key: 0, type: "adopt", base_price: 0, name: "Owned", joined: new Date() },
 ];
 
 export function AnimalList({
@@ -57,7 +57,7 @@ export default function AnimalsView({ item }: { item: MenuItem }) {
         isOpen={selectedAnimal != undefined}
         onBack={() => setSelectedAnimal(undefined)}
         size="small"
-        title={`Purchase for ${item.price} bits?`}
+        title={`Purchase for ${item.base_price} bits?`}
       >
         <div className="flex gap-2 justify-center">
           <Button
