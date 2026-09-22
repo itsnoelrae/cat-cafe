@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import "../index.css";
 import Menu from "./menu";
 import Tabs from "./tabs";
-import { menuItemByType, menuTypes } from "./menu-items";
+import { menuItemByType, tabTypes } from "./menu-items";
 import { type TwitchAuth } from "../../auth/types";
 import { createRoot } from "react-dom/client";
 import { ThemeProvider, type ThemeName } from "../themes";
@@ -41,16 +41,16 @@ export default function PanelView() {
         <div className="bg-primary p-2 flex flex-col text-background">
           <span className="font-semibold text-2xl">{cafeName}</span>
           <span>
-            {menuTypes[currentTabName as keyof typeof menuTypes]?.subtitle}
+            {tabTypes[currentTabName as keyof typeof tabTypes]?.subtitle}
           </span>
         </div>
         <Tabs
-          tabs={Object.keys(menuTypes)}
+          tabs={Object.keys(tabTypes)}
           currentTab={currentTabName}
           setCurrentTab={setCurrentTab}
         />
         <Menu
-          items={menuItemByType[currentTabName as keyof typeof menuTypes] || []}
+          items={menuItemByType[currentTabName as keyof typeof tabTypes] || []}
         />
       </div>
     </ThemeProvider>

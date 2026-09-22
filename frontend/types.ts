@@ -1,4 +1,4 @@
-export type MenuInfo = {
+export type TabInfo = {
   subtitle: string;
   confirmation: (name: string) => string;
 };

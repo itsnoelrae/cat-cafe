@@ -1,16 +1,16 @@
-import type { MenuItem, MenuInfo } from "../../types";
+import type { MenuItem, TabInfo } from "../../types";
 
-export const menuTypes: Record<string, MenuInfo> = {
+export const tabTypes: Record<string, TabInfo> = {
   adopt: {
-    subtitle: "Adopt a cat!",
+    subtitle: "Adopt a new friend",
     confirmation: (name) => `Adopt ${name.toLowerCase()}`,
   },
   drink: {
-    subtitle: "Serve drinks to a cat!",
+    subtitle: "Buy a drink for your friend!",
     confirmation: (name) => `Buy ${name.toLowerCase()} for which cat?`,
   },
   toy: {
-    subtitle: "Play with a cat!",
+    subtitle: "Let your cat play",
     confirmation: (name) => `Buy ${name.toLowerCase()} for which cat?`,
   },
 };
@@ -41,7 +41,7 @@ export const toys: MenuItem[] = [
   { key: 4, type: "toy", name: "brush", base_price: 150 },
 ];
 
-export const menuItemByType: Record<keyof typeof menuTypes, MenuItem[]> = {
+export const menuItemByType: Record<keyof typeof tabTypes, MenuItem[]> = {
   adopt: animals,
   drink: drinks,
   toy: toys,

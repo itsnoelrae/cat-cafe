@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import Dialog from "./dialog";
 import type { MenuItem } from "../../types";
-import { menuTypes } from "./menu-items";
+import { tabTypes } from "./menu-items";
 import AnimalsView from "./animals-view";
 import { normalize } from "../../utils";
 import CatView from "../cat-view";
@@ -22,7 +22,7 @@ function MenuItemButton({ item }: { item: MenuItem }) {
         isOpen={isOpen}
         onBack={() => setIsOpen(false)}
         size="full"
-        title={menuTypes[item.type].confirmation(item.name)}
+        title={tabTypes[item.type].confirmation(item.name)}
       >
         {item.type == "adopt" ? (
           <CatView animal={item} />
