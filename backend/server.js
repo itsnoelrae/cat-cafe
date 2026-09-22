@@ -163,7 +163,9 @@ app.get("/api/get-disabled-items", verifyTwitchJWT, async (req, res) => {
       .select("item_id")
       .eq("broadcaster_id", req.twitchData.channel_id);
     if (error) return fail(res, error);
-    return success(res, data);
+
+    const itemIds = data.map((row) => row.item_id);
+    return success(res, itemIds);
   } catch (err) {
     throwServerError(res, err);
   }
