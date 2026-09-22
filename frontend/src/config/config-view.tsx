@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import "../index.css";
-import { NumberInput, Select, TextInput } from "../../prime/input";
+import { CheckInput, NumberInput, Select, TextInput } from "../../prime/input";
 import { ThemeProvider, THEMES, type ThemeName } from "../themes";
 import Button from "../../prime/button";
 import { createRoot } from "react-dom/client";
@@ -84,7 +84,7 @@ export default function ConfigView() {
       <div className="h-125 flex flex-col items-start gap-4 bg-background p-4">
         <span className="font-semibold text-2xl">Open your own cafe!</span>
 
-        <div className="flex gap-4">
+        <div className="flex gap-8">
           <div className="flex flex-col gap-2">
             <TextInput
               name="cafe-name"
@@ -109,17 +109,25 @@ export default function ConfigView() {
               onChange={setToyPrice}
             />
           </div>
-          <div className="flex flex-col items-start bg-white border border-accent p-2 rounded-md">
-            {items.map((item) => (
-              <span
-                key={item.id}
-                className={
-                  disabledItemIds.includes(item.id) ? "text-secondary" : ""
-                }
-              >
-                {normalize(item.name)}
-              </span>
-            ))}
+          <div className="flex flex-col items-start">
+            <span>Menu</span>
+            <div className="grid grid-cols-[3fr_1fr] bg-white border border-accent p-2 rounded-md">
+              {items.map((item) => {
+                const addPrice = item.type == "drink" ? drinkPrice : toyPrice;
+                return (
+                  <>
+                    <CheckInput
+                      name={item.name}
+                      checked={false}
+                      onChange={() => {}}
+                    />
+                    <span>
+                      {item.base_price + (item.name == "water" ? 0 : addPrice)}
+                    </span>
+                  </>
+                );
+              })}
+            </div>
           </div>
         </div>
         <Button

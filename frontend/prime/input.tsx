@@ -88,3 +88,28 @@ export function Select({
     </div>
   );
 }
+
+export function CheckInput({
+  name,
+  checked = false,
+  onChange,
+}: {
+  name: string;
+  checked?: boolean;
+  onChange: (num: number) => void;
+}) {
+  return (
+    <div className="flex gap-2 items-center">
+      <input
+        id={name}
+        type="checkbox"
+        checked={checked}
+        onChange={(event) => onChange(event.target.valueAsNumber)}
+        className="bg-white border border-accent px-2 py-1 rounded-md"
+      />
+      <label htmlFor={name} className={checked ? "" : "text-secondary"}>
+        {normalize(name)}
+      </label>
+    </div>
+  );
+}
