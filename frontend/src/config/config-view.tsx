@@ -12,7 +12,6 @@ import {
   getSettings,
   saveSettings,
 } from "../api/settings";
-import { normalize } from "../../utils";
 import type { MenuItem } from "../../types";
 
 export default function ConfigView() {
@@ -53,8 +52,8 @@ export default function ConfigView() {
       try {
         const items = await getItems(authData);
         setItems(items);
-        const disabledItemIds = await getDisabledItems(authData);
-        setDisabledItemIds(disabledItemIds);
+        const disabledIds = await getDisabledItems(authData);
+        setDisabledItemIds(disabledIds);
         const data = await getSettings(authData);
         if (data) {
           setDrinkPrice(data.base_drink_price);
@@ -76,7 +75,7 @@ export default function ConfigView() {
     baseDrinkPrice: drinkPrice,
     baseToyPrice: toyPrice,
     animalIds: [],
-    disabledItemIds: [],
+    disabledItemIds: disabledItemIds,
   };
 
   return (
@@ -111,20 +110,27 @@ export default function ConfigView() {
           </div>
           <div className="flex flex-col items-start">
             <span>Menu</span>
-            <div className="grid grid-cols-[3fr_1fr] bg-white border border-accent p-2 rounded-md">
+            <div className="flex flex-col bg-white border border-accent p-2 rounded-md">
               {items.map((item) => {
                 const addPrice = item.type == "drink" ? drinkPrice : toyPrice;
+                const checked = !disabledItemIds.includes(item.id);
                 return (
-                  <>
+                  <div key={item.id} className="grid grid-cols-[3fr_1fr]">
                     <CheckInput
                       name={item.name}
-                      checked={false}
-                      onChange={() => {}}
+                      checked={checked}
+                      onChange={() => {
+                        setDisabledItemIds(
+                          checked
+                            ? [...disabledItemIds, item.id]
+                            : disabledItemIds.filter((id) => id != item.id),
+                        );
+                      }}
                     />
-                    <span>
+                    <span className={checked ? "" : "text-secondary"}>
                       {item.base_price + (item.name == "water" ? 0 : addPrice)}
                     </span>
-                  </>
+                  </div>
                 );
               })}
             </div>
