@@ -11,7 +11,7 @@ function MenuItemButton({ item }: { item: MenuItem }) {
   const [isOpen, setIsOpen] = useState(false);
   return (
     <div
-      key={item.key}
+      key={item.id}
       className="border border-accent cursor-pointer rounded-xl w-32 h-38 flex flex-col items-center bg-white shadow-md active:shadow-none"
       onClick={() => setIsOpen(true)}
     >

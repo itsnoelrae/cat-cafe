@@ -1,6 +1,6 @@
 export function normalize(str: string) {
   return str
-    .replace("-", " ")
+    .replace(/[_-]+/, " ")
     .split(" ")
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join(" ");

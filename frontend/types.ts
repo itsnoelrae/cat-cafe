@@ -4,11 +4,11 @@ export type TabInfo = {
 };
 
 export type MenuItem = {
-  key: number;
-  type: string;
+  id: number;
   name: string;
-  img?: string;
+  type: string;
   base_price: number;
+  img?: string;
   joined?: Date;
   adopted?: Date;
 };

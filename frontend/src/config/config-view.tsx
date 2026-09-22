@@ -12,6 +12,8 @@ import {
   getSettings,
   saveSettings,
 } from "../api/settings";
+import { normalize } from "../../utils";
+import type { MenuItem } from "../../types";
 
 export default function ConfigView() {
   const config = useCafeConfig();
@@ -21,8 +23,8 @@ export default function ConfigView() {
   const [cafeTheme, setCafeTheme] = useState(config.cafeTheme as string);
   const [drinkPrice, setDrinkPrice] = useState(50);
   const [toyPrice, setToyPrice] = useState(200);
-  const [items, setItems] = useState([]);
-  const [disabledItemIds, setDisabledItemIds] = useState([]);
+  const [items, setItems] = useState<MenuItem[]>([]);
+  const [disabledItemIds, setDisabledItemIds] = useState<number[]>([]);
   const [authData, setAuthData] = useState<TwitchAuth | null>(null);
   const [loaded, setLoaded] = useState(false);
 
@@ -115,7 +117,7 @@ export default function ConfigView() {
                   disabledItemIds.includes(item.id) ? "text-secondary" : ""
                 }
               >
-                {item.name}
+                {normalize(item.name)}
               </span>
             ))}
           </div>

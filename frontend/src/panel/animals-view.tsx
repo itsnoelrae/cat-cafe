@@ -6,7 +6,7 @@ import { animals } from "./menu-items";
 import { handlePurchase } from "../api/handlePurchase";
 
 const ownedAnimals: MenuItem[] = [
-  { key: 0, type: "adopt", base_price: 0, name: "Owned", joined: new Date() },
+  { id: 0, type: "adopt", base_price: 0, name: "Owned", joined: new Date() },
 ];
 
 export function AnimalList({
@@ -24,7 +24,7 @@ export function AnimalList({
       <div className="flex flex-wrap gap-2 px-4">
         {animals.map((animal) => (
           <div
-            key={animal.key}
+            key={animal.id}
             onClick={() => onClickAnimal(animal)}
             className="border border-accent cursor-pointer rounded-xl flex flex-col items-start p-2 shadow-md active:shadow-none"
           >
