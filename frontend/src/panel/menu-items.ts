@@ -6,11 +6,11 @@ export const tabTypes: Record<string, TabInfo> = {
     confirmation: (name) => `Adopt ${name.toLowerCase()}`,
   },
   drink: {
-    subtitle: "Buy a drink for your friend!",
+    subtitle: "Buy a drink!",
     confirmation: (name) => `Buy ${name.toLowerCase()} for which cat?`,
   },
   toy: {
-    subtitle: "Let your cat play",
+    subtitle: "Play with a toy",
     confirmation: (name) => `Buy ${name.toLowerCase()} for which cat?`,
   },
 };
