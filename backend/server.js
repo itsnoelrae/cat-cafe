@@ -110,6 +110,34 @@ app.post("/api/save-config", verifyTwitchJWT, async (req, res) => {
       .select();
     if (error) return fail(res, error);
 
+    const current = await supabase
+      .from("disabled-items")
+      .select("item_id")
+      .eq("broadcaster_id", channel_id);
+    if (current.error) return fail(res, current.error);
+    const currentIds = current.data.map((item) => item.item_id);
+
+    const toAdd = disabledItemIds.filter((id) => !currentIds.includes(id));
+    const toRemove = currentIds.filter((id) => !disabledItemIds.includes(id));
+    console.log("current ids:", currentIds);
+    console.log("add ids:", toAdd);
+    console.log("remove ids:", toRemove);
+    if (toAdd.length > 0) {
+      const added = await supabase.from("disabled-items").insert(
+        toAdd.map((item_id) => ({
+          broadcaster_id: channel_id,
+          item_id,
+        })),
+      );
+      if (added.error) return fail(res, added.error);
+    }
+    if (toRemove.length > 0) {
+      const removed = await supabase
+        .from("disabled-items")
+        .delete()
+        .eq("broadcaster_id", channel_id)
+        .in("item_id", toRemove);
+      if (removed.error) return fail(res, removed.error);
     }
 
     return success(res, data);
