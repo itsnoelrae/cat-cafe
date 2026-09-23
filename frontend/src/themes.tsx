@@ -1,38 +1,43 @@
 interface ThemeColors {
+  // the primary color for accentuation
   primary: string;
+  // a lighter color of the primary color
   secondary: string;
+  // the background color
   background: string;
+  // an accent color to stick out
   accent: string;
+  // the text color
   text: string;
 }
 
 export const THEMES: Record<string, ThemeColors> = {
   winter: {
-    primary: "#678494",
-    secondary: "#acc739",
+    primary: "#607496",
+    secondary: "#98b5d9",
     background: "#ebeff5",
     accent: "#c2b5dc",
     text: "#515d71",
   },
   spring: {
-    primary: "#8a0d6d",
-    secondary: "#d5f3d7",
+    primary: "#b2638b",
+    secondary: "#e6aecb",
     background: "#ebe5f7",
-    accent: "#e6aecb",
-    text: "#b2638b",
+    accent: "#d5f3d7",
+    text: "#8a0d6d",
   },
   summer: {
     primary: "#b99057",
     secondary: "#e1cb8a",
-    background: "#e9dfaa",
-    accent: "#d5af8a",
-    text: "#a76b5a",
+    background: "#fff5c4",
+    accent: "#d46363",
+    text: "#a66b4e",
   },
   autumn: {
     primary: "#999e70",
     secondary: "#ced498",
     background: "#f3ece2",
-    accent: "#d4b173",
+    accent: "#e39a5b",
     text: "#8e6250",
   },
   monochrome: {

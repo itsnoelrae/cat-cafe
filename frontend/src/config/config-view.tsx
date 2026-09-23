@@ -1,30 +1,24 @@
 import { useEffect, useState } from "react";
 import "../index.css";
-import { NumberInput, Select, TextInput } from "../../prime/input";
+import { CheckInput, NumberInput, Select, TextInput } from "../../prime/input";
 import { ThemeProvider, THEMES, type ThemeName } from "../themes";
 import Button from "../../prime/button";
 import { createRoot } from "react-dom/client";
-import { type TwitchAuth } from "../../auth/types";
-import { type BroadcasterSettings } from "../../auth/broadcaster";
-import { useCafeConfig, writeConfig } from "../twitch-ext-config";
+import type {
+  TwitchAuth,
+  BroadcasterSettings,
+  DatabaseSettings,
+} from "../../auth/types";
+import { useCafeConfig } from "../twitch-ext-config";
+import { getItems, getSettings, saveSettings } from "../api/settings";
+import type { MenuItem } from "../../types";
 
-async function handleSave(
-  authData: TwitchAuth,
-  broadcaster: BroadcasterSettings,
-) {
-  writeConfig({
-    cafeName: broadcaster.cafeName,
-    cafeTheme: broadcaster.cafeTheme,
-  });
-  fetch("https://localhost:8080/api/save-config", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${authData.token}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(broadcaster),
-  });
-}
+const defaultSettings: DatabaseSettings = {
+  baseDrinkPrice: 50,
+  baseToyPrice: 150,
+  disabledItemIds: [],
+  animalIds: [],
+};
 
 export default function ConfigView() {
   const config = useCafeConfig();
@@ -32,8 +26,13 @@ export default function ConfigView() {
   // Usually it should be useState<ThemeName>, but then passing the setter
   // gets complicated for the Select component.
   const [cafeTheme, setCafeTheme] = useState(config.cafeTheme as string);
-  const [drinkPrice, setDrinkPrice] = useState(50);
-  const [toyPrice, setToyPrice] = useState(200);
+  const [items, setItems] = useState<MenuItem[]>([]);
+  const [settings, setSettings] = useState<DatabaseSettings>(defaultSettings);
+  const [drinkPrice, setDrinkPrice] = useState(settings.baseDrinkPrice);
+  const [toyPrice, setToyPrice] = useState(settings.baseToyPrice);
+  const [disabledItemIds, setDisabledItemIds] = useState<number[]>(
+    settings.disabledItemIds,
+  );
   const [authData, setAuthData] = useState<TwitchAuth | null>(null);
   const [loaded, setLoaded] = useState(false);
 
@@ -60,16 +59,14 @@ export default function ConfigView() {
     if (!authData) return;
     (async () => {
       try {
-        const res = await fetch("https://localhost:8080/api/get-config", {
-          headers: {
-            Authorization: `Bearer ${authData.token}`,
-          },
-        });
-        if (!res.ok) throw new Error(`get-config failed ${res.status}`);
-        const { data } = await res.json();
-        if (data) {
-          setDrinkPrice(data.base_drink_price);
-          setToyPrice(data.base_toy_price);
+        const items = await getItems(authData);
+        setItems(items);
+        const settings = await getSettings(authData);
+        if (settings) {
+          setSettings(settings);
+          setDisabledItemIds(settings.disabledItemIds);
+          setDrinkPrice(settings.baseDrinkPrice);
+          setToyPrice(settings.baseToyPrice);
         }
         setLoaded(true);
       } catch (err) {
@@ -78,16 +75,24 @@ export default function ConfigView() {
     })();
   }, [authData]);
 
-  if (!authData) return <div style={{ color: "white" }}>Loading Panel...</div>;
+  if (!authData) return <div style={{ color: "white" }}>Loading...</div>;
 
-  const broadcaster: BroadcasterSettings = {
-    id: authData.userId,
+  const reset = () => {
+    setCafeName(config.cafeName);
+    setCafeTheme(config.cafeTheme);
+    setDrinkPrice(settings.baseDrinkPrice);
+    setToyPrice(settings.baseToyPrice);
+    setDisabledItemIds(settings.disabledItemIds);
+  };
+
+  const draftSettings: BroadcasterSettings = {
+    id: authData.channelId,
     cafeName: cafeName,
     cafeTheme: cafeTheme as ThemeName,
-    itemIds: [],
     baseDrinkPrice: drinkPrice,
     baseToyPrice: toyPrice,
     animalIds: [],
+    disabledItemIds: disabledItemIds,
   };
 
   return (
@@ -95,31 +100,71 @@ export default function ConfigView() {
       <div className="h-125 flex flex-col items-start gap-4 bg-background p-4">
         <span className="font-semibold text-2xl">Open your own cafe!</span>
 
-        <TextInput name="cafe-name" value={cafeName} onChange={setCafeName} />
+        <div className="flex gap-8">
+          <div className="flex flex-col gap-2">
+            <TextInput
+              name="cafe-name"
+              value={cafeName}
+              onChange={setCafeName}
+            />
 
-        <Select
-          name="theme"
-          value={cafeTheme}
-          options={Object.keys(THEMES)}
-          onChange={setCafeTheme}
-        />
-        <NumberInput
-          name="Base Drink Price"
-          value={drinkPrice}
-          onChange={setDrinkPrice}
-        />
-        <NumberInput
-          name="Base Toy Price"
-          value={toyPrice}
-          onChange={setToyPrice}
-        />
-        <Button
-          variant="primary"
-          disabled={!loaded}
-          onClick={() => handleSave(authData, broadcaster)}
-        >
-          Save
-        </Button>
+            <Select
+              name="theme"
+              value={cafeTheme}
+              options={Object.keys(THEMES)}
+              onChange={setCafeTheme}
+            />
+            <NumberInput
+              name="Base Drink Price"
+              value={drinkPrice}
+              onChange={setDrinkPrice}
+            />
+            <NumberInput
+              name="Base Toy Price"
+              value={toyPrice}
+              onChange={setToyPrice}
+            />
+          </div>
+          <div className="flex flex-col items-start">
+            <span>Menu</span>
+            <div className="flex flex-col bg-white border border-accent p-2 rounded-md">
+              {items.map((item) => {
+                const addPrice = item.type == "drink" ? drinkPrice : toyPrice;
+                const checked = !disabledItemIds.includes(item.id);
+                return (
+                  <div key={item.id} className="grid grid-cols-[3fr_1fr]">
+                    <CheckInput
+                      name={item.name}
+                      checked={checked}
+                      onChange={() => {
+                        setDisabledItemIds(
+                          checked
+                            ? [...disabledItemIds, item.id]
+                            : disabledItemIds.filter((id) => id != item.id),
+                        );
+                      }}
+                    />
+                    <span className={checked ? "" : "text-secondary"}>
+                      {item.base_price + (item.name == "water" ? 0 : addPrice)}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+        <div className="flex gap-2">
+          <Button
+            variant="primary"
+            disabled={!loaded}
+            onClick={() => saveSettings(authData, draftSettings)}
+          >
+            Save
+          </Button>
+          <Button variant="secondary" onClick={reset}>
+            Reset
+          </Button>
+        </div>
       </div>
     </ThemeProvider>
   );

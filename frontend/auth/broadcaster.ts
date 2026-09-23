@@ -1,17 +1,5 @@
 import { useEffect, useState } from "react";
 import type { TwitchAuth } from "./types";
-import type { ThemeName } from "../src/themes";
-
-export interface BroadcasterSettings {
-  id: string;
-  cafeName: string;
-  cafeTheme: ThemeName;
-  itemIds: number[];
-  baseDrinkPrice: number;
-  baseToyPrice: number;
-  joinedAt?: Date;
-  animalIds: number[];
-}
 
 async function fetchBroadcasterName(auth: TwitchAuth) {
   const res = await fetch(

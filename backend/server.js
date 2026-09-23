@@ -42,6 +42,13 @@ io.on("connection", (socket) => {
   });
 });
 
+const success = (res, data) => res.status(200).json({ success: true, data });
+const fail = (res, error) => res.status(500).json({ error: error.message });
+const throwServerError = (res, error) => {
+  console.error(error);
+  fail(res, { error: `Internal server error: ${error}` });
+};
+
 // Twitch JWT Verification Middleware
 // This function talks to Twitch
 const verifyTwitchJWT = (req, res, next) => {
@@ -70,17 +77,15 @@ app.get("/api/health", (req, res) => {
 
 app.get("/api/get-config", verifyTwitchJWT, async (req, res) => {
   try {
-    console.log(req.twitchData);
     const { data, error } = await supabase
       .from("broadcaster-settings")
       .select("base_drink_price, base_toy_price")
       .eq("id", req.twitchData.channel_id);
 
-    if (error) return res.status(500).json({ error: error.message });
+    if (error) return fail(res, error);
     return res.status(200).json({ success: true, data: data[0] ?? null });
   } catch (err) {
-    console.error(err);
-    return res.status(500).json({ error: "Internal server error" });
+    throwServerError(res, err);
   }
 });
 
@@ -93,23 +98,73 @@ app.post("/api/save-config", verifyTwitchJWT, async (req, res) => {
         .json({ error: "Only the broadcaster can save settings" });
     }
 
+    const { baseDrinkPrice, baseToyPrice, disabledItemIds } = req.body;
     const { data, error } = await supabase
       .from("broadcaster-settings")
       .upsert({
         id: channel_id,
-        base_drink_price: req.body.baseDrinkPrice,
-        base_toy_price: req.body.baseToyPrice,
+        base_drink_price: baseDrinkPrice,
+        base_toy_price: baseToyPrice,
         updated_at: new Date(),
       })
       .select();
+    if (error) return fail(res, error);
 
-    if (error) {
-      return res.status(500).json({ error: error.message });
+    const current = await supabase
+      .from("disabled-items")
+      .select("item_id")
+      .eq("broadcaster_id", channel_id);
+    if (current.error) return fail(res, current.error);
+    const currentIds = current.data.map((item) => item.item_id);
+
+    const toAdd = disabledItemIds.filter((id) => !currentIds.includes(id));
+    const toRemove = currentIds.filter((id) => !disabledItemIds.includes(id));
+    if (toAdd.length > 0) {
+      const added = await supabase.from("disabled-items").insert(
+        toAdd.map((item_id) => ({
+          broadcaster_id: channel_id,
+          item_id,
+        })),
+      );
+      if (added.error) return fail(res, added.error);
     }
-    return res.status(200).json({ success: true, data });
+    if (toRemove.length > 0) {
+      const removed = await supabase
+        .from("disabled-items")
+        .delete()
+        .eq("broadcaster_id", channel_id)
+        .in("item_id", toRemove);
+      if (removed.error) return fail(res, removed.error);
+    }
+
+    return success(res, data);
   } catch (err) {
-    console.error(err);
-    return res.status(500).json({ error: "Internal server error" });
+    throwServerError(res, err);
+  }
+});
+
+app.get("/api/get-items", verifyTwitchJWT, async (req, res) => {
+  try {
+    const { data, error } = await supabase.from("items").select("*");
+    if (error) return fail(res, error);
+    return success(res, data);
+  } catch (err) {
+    throwServerError(res, err);
+  }
+});
+
+app.get("/api/get-disabled-items", verifyTwitchJWT, async (req, res) => {
+  try {
+    const { data, error } = await supabase
+      .from("disabled-items")
+      .select("item_id")
+      .eq("broadcaster_id", req.twitchData.channel_id);
+    if (error) return fail(res, error);
+
+    const itemIds = data.map((row) => row.item_id);
+    return success(res, itemIds);
+  } catch (err) {
+    throwServerError(res, err);
   }
 });
 

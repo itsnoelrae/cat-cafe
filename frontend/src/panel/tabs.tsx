@@ -10,7 +10,7 @@ function Tab({
   return (
     <span
       className={
-        "border border-primary border-t-secondary w-full hover:cursor-pointer" +
+        "border border-secondary w-full hover:cursor-pointer" +
         (isCurrentTab ? " bg-primary text-background" : "")
       }
       onClick={onClick}

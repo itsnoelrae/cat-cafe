@@ -2,27 +2,33 @@ import { useState } from "react";
 
 import Dialog from "./dialog";
 import type { MenuItem } from "../../types";
-import { menuTypes } from "./menu-items";
+import { tabTypes } from "./menu-items";
 import AnimalsView from "./animals-view";
 import { normalize } from "../../utils";
 import CatView from "../cat-view";
 
-function MenuItemButton({ item }: { item: MenuItem }) {
+function MenuItemButton({
+  addPrice,
+  item,
+}: {
+  addPrice: number;
+  item: MenuItem;
+}) {
   const [isOpen, setIsOpen] = useState(false);
   return (
     <div
-      key={item.key}
+      key={item.id}
       className="border border-accent cursor-pointer rounded-xl w-32 h-38 flex flex-col items-center bg-white shadow-md active:shadow-none"
       onClick={() => setIsOpen(true)}
     >
       <span className="flex-1 flex items-center">{normalize(item.name)}</span>
       <img src={item.img} alt={item.name} className="w-20 h-20" />
-      <span>{item.price}</span>
+      <span>{item.base_price + addPrice}</span>
       <Dialog
         isOpen={isOpen}
         onBack={() => setIsOpen(false)}
         size="full"
-        title={menuTypes[item.type].confirmation(item.name)}
+        title={tabTypes[item.type].confirmation(item.name)}
       >
         {item.type == "adopt" ? (
           <CatView animal={item} />
@@ -34,13 +40,28 @@ function MenuItemButton({ item }: { item: MenuItem }) {
   );
 }
 
-export default function Menu({ items }: { items: MenuItem[] }) {
+export default function Menu({
+  baseDrinkPrice,
+  baseToyPrice,
+  items,
+}: {
+  baseDrinkPrice: number;
+  baseToyPrice: number;
+  items: MenuItem[];
+}) {
   return (
     <div className="overflow-auto">
       <div className="border border-accent rounded-2xl flex flex-wrap p-3 gap-3 m-3 justify-center">
-        {items.map((item, idx) => (
-          <MenuItemButton key={idx} item={item} />
-        ))}
+        {items.map((item, idx) => {
+          const addPrice = item.type == "drink" ? baseDrinkPrice : baseToyPrice;
+          return (
+            <MenuItemButton
+              key={idx}
+              item={item}
+              addPrice={item.name == "water" ? 0 : addPrice}
+            />
+          );
+        })}
       </div>
     </div>
   );

@@ -17,7 +17,7 @@ export function NumberInput({
         type="number"
         value={value}
         onChange={(event) => onChange(event.target.valueAsNumber)}
-        className="bg-white border border-secondary w-20 px-2 py-1 rounded-md"
+        className="bg-white border border-accent w-20 px-2 py-1 rounded-md"
       />
     </div>
   );
@@ -50,7 +50,7 @@ export function TextInput({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         className={
-          "bg-white border border-secondary px-2 py-1 rounded-md" +
+          "bg-white border border-accent px-2 py-1 rounded-md" +
           (variant == "vertical" ? " w-30" : " w-60")
         }
       />
@@ -77,7 +77,7 @@ export function Select({
         name={name}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="bg-white border border-secondary hover:cursor-pointer h-8"
+        className="bg-white border border-accent hover:cursor-pointer h-8"
       >
         {options.map((option: string) => (
           <option key={option} value={option} className="cursor-hover">
@@ -85,6 +85,31 @@ export function Select({
           </option>
         ))}
       </select>
+    </div>
+  );
+}
+
+export function CheckInput({
+  name,
+  checked = false,
+  onChange,
+}: {
+  name: string;
+  checked?: boolean;
+  onChange: (num: number) => void;
+}) {
+  return (
+    <div className="flex gap-2 items-center">
+      <input
+        id={name}
+        type="checkbox"
+        checked={checked}
+        onChange={(event) => onChange(event.target.valueAsNumber)}
+        className="bg-white border border-accent px-2 py-1 rounded-md accent-accent"
+      />
+      <label htmlFor={name} className={checked ? "" : "text-secondary"}>
+        {normalize(name)}
+      </label>
     </div>
   );
 }
