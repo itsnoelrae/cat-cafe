@@ -52,8 +52,8 @@ export default function ConfigView() {
           setDisabledItemIds(settings.disabledItemIds);
           setDrinkPrice(settings.baseDrinkPrice);
           setToyPrice(settings.baseToyPrice);
-          setLoaded(true);
         }
+        setLoaded(true);
       } catch (err) {
         console.error(err);
       }

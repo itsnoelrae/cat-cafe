@@ -8,11 +8,17 @@ import { type TwitchAuth } from "../../auth/types";
 import { createRoot } from "react-dom/client";
 import { ThemeProvider, type ThemeName } from "../themes";
 import { useCafeConfig } from "../twitch-ext-config";
+import { getItems, getSettings } from "../api/settings";
+import type { MenuItem } from "../../types";
 
 export default function PanelView() {
   const config = useCafeConfig();
   const [cafeName, setCafeName] = useState(config.cafeName);
   const [cafeTheme, setCafeTheme] = useState<ThemeName>(config.cafeName);
+  const [drinkPrice, setDrinkPrice] = useState(50);
+  const [toyPrice, setToyPrice] = useState(200);
+  const [items, setItems] = useState<MenuItem[]>([]);
+  const [disabledItemIds, setDisabledItemIds] = useState<number[]>([]);
   const [currentTabName, setCurrentTab] = useState("drink");
   const [authData, setAuthData] = useState<TwitchAuth | null>(null);
 
@@ -33,6 +39,25 @@ export default function PanelView() {
       });
     }
   }, []);
+
+  useEffect(() => {
+    if (!authData) return;
+    (async () => {
+      try {
+        const items = await getItems(authData);
+        setItems(items);
+        const settings = await getSettings(authData);
+        if (settings) {
+          setDisabledItemIds(settings.disabledItemIds);
+          setDrinkPrice(settings.baseDrinkPrice);
+          setToyPrice(settings.baseToyPrice);
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    })();
+  }, [authData]);
+
   if (!authData) return <div style={{ color: "white" }}>Loading Panel...</div>;
 
   return (
@@ -50,7 +75,10 @@ export default function PanelView() {
           setCurrentTab={setCurrentTab}
         />
         <Menu
-          items={menuItemByType[currentTabName as keyof typeof tabTypes] || []}
+          items={items.filter(
+            (item) =>
+              !disabledItemIds.includes(item.id) && item.type == currentTabName,
+          )}
         />
       </div>
     </ThemeProvider>
