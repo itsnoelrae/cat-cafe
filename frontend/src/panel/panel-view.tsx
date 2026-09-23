@@ -75,6 +75,8 @@ export default function PanelView() {
           setCurrentTab={setCurrentTab}
         />
         <Menu
+          baseDrinkPrice={drinkPrice}
+          baseToyPrice={toyPrice}
           items={items.filter(
             (item) =>
               !disabledItemIds.includes(item.id) && item.type == currentTabName,
