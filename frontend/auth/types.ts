@@ -8,13 +8,16 @@ export interface TwitchAuth {
   helixToken?: string;
 }
 
-export interface BroadcasterSettings {
+export interface DatabaseSettings {
+  baseDrinkPrice: number;
+  baseToyPrice: number;
+  disabledItemIds: number[];
+  animalIds: number[];
+}
+
+export interface BroadcasterSettings extends DatabaseSettings {
   id: string;
   cafeName: string;
   cafeTheme: ThemeName;
-  baseDrinkPrice: number;
-  baseToyPrice: number;
   updatedAt?: Date;
-  animalIds: number[];
-  disabledItemIds: number[];
 }

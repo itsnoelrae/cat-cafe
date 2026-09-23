@@ -119,9 +119,6 @@ app.post("/api/save-config", verifyTwitchJWT, async (req, res) => {
 
     const toAdd = disabledItemIds.filter((id) => !currentIds.includes(id));
     const toRemove = currentIds.filter((id) => !disabledItemIds.includes(id));
-    console.log("current ids:", currentIds);
-    console.log("add ids:", toAdd);
-    console.log("remove ids:", toRemove);
     if (toAdd.length > 0) {
       const added = await supabase.from("disabled-items").insert(
         toAdd.map((item_id) => ({

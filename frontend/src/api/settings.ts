@@ -1,5 +1,9 @@
-import type { BroadcasterSettings, TwitchAuth } from "../../auth/types";
-import { writeConfig } from "../twitch-ext-config";
+import type {
+  BroadcasterSettings,
+  DatabaseSettings,
+  TwitchAuth,
+} from "../../auth/types";
+import { useCafeConfig, writeConfig } from "../twitch-ext-config";
 
 const API_URL = "https://localhost:8080/";
 
@@ -20,10 +24,6 @@ async function request(
   return json.data;
 }
 
-export function getSettings(authData: TwitchAuth) {
-  return request("api/get-config", authData);
-}
-
 export function saveSettings(
   authData: TwitchAuth,
   settings: BroadcasterSettings,
@@ -42,6 +42,15 @@ export function getItems(authData: TwitchAuth) {
   return request("api/get-items", authData);
 }
 
-export function getDisabledItems(authData: TwitchAuth) {
-  return request("api/get-disabled-items", authData);
+export async function getSettings(
+  authData: TwitchAuth,
+): Promise<DatabaseSettings> {
+  const data = await request("api/get-config", authData);
+  const disabledIds = await request("api/get-disabled-items", authData);
+  return {
+    baseDrinkPrice: data.base_drink_price,
+    baseToyPrice: data.base_toy_price,
+    disabledItemIds: disabledIds,
+    animalIds: [],
+  };
 }

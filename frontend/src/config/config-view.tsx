@@ -6,12 +6,7 @@ import Button from "../../prime/button";
 import { createRoot } from "react-dom/client";
 import { type TwitchAuth, type BroadcasterSettings } from "../../auth/types";
 import { useCafeConfig } from "../twitch-ext-config";
-import {
-  getDisabledItems,
-  getItems,
-  getSettings,
-  saveSettings,
-} from "../api/settings";
+import { getItems, getSettings, saveSettings } from "../api/settings";
 import type { MenuItem } from "../../types";
 
 export default function ConfigView() {
@@ -52,14 +47,13 @@ export default function ConfigView() {
       try {
         const items = await getItems(authData);
         setItems(items);
-        const disabledIds = await getDisabledItems(authData);
-        setDisabledItemIds(disabledIds);
-        const data = await getSettings(authData);
-        if (data) {
-          setDrinkPrice(data.base_drink_price);
-          setToyPrice(data.base_toy_price);
+        const settings = await getSettings(authData);
+        if (settings) {
+          setDisabledItemIds(settings.disabledItemIds);
+          setDrinkPrice(settings.baseDrinkPrice);
+          setToyPrice(settings.baseToyPrice);
+          setLoaded(true);
         }
-        setLoaded(true);
       } catch (err) {
         console.error(err);
       }
