@@ -4,10 +4,21 @@ import { CheckInput, NumberInput, Select, TextInput } from "../../prime/input";
 import { ThemeProvider, THEMES, type ThemeName } from "../themes";
 import Button from "../../prime/button";
 import { createRoot } from "react-dom/client";
-import { type TwitchAuth, type BroadcasterSettings } from "../../auth/types";
+import type {
+  TwitchAuth,
+  BroadcasterSettings,
+  DatabaseSettings,
+} from "../../auth/types";
 import { useCafeConfig } from "../twitch-ext-config";
 import { getItems, getSettings, saveSettings } from "../api/settings";
 import type { MenuItem } from "../../types";
+
+const defaultSettings: DatabaseSettings = {
+  baseDrinkPrice: 50,
+  baseToyPrice: 150,
+  disabledItemIds: [],
+  animalIds: [],
+};
 
 export default function ConfigView() {
   const config = useCafeConfig();
@@ -15,10 +26,13 @@ export default function ConfigView() {
   // Usually it should be useState<ThemeName>, but then passing the setter
   // gets complicated for the Select component.
   const [cafeTheme, setCafeTheme] = useState(config.cafeTheme as string);
-  const [drinkPrice, setDrinkPrice] = useState(50);
-  const [toyPrice, setToyPrice] = useState(200);
   const [items, setItems] = useState<MenuItem[]>([]);
-  const [disabledItemIds, setDisabledItemIds] = useState<number[]>([]);
+  const [settings, setSettings] = useState<DatabaseSettings>(defaultSettings);
+  const [drinkPrice, setDrinkPrice] = useState(settings.baseDrinkPrice);
+  const [toyPrice, setToyPrice] = useState(settings.baseToyPrice);
+  const [disabledItemIds, setDisabledItemIds] = useState<number[]>(
+    settings.disabledItemIds,
+  );
   const [authData, setAuthData] = useState<TwitchAuth | null>(null);
   const [loaded, setLoaded] = useState(false);
 
@@ -49,6 +63,7 @@ export default function ConfigView() {
         setItems(items);
         const settings = await getSettings(authData);
         if (settings) {
+          setSettings(settings);
           setDisabledItemIds(settings.disabledItemIds);
           setDrinkPrice(settings.baseDrinkPrice);
           setToyPrice(settings.baseToyPrice);
@@ -60,9 +75,17 @@ export default function ConfigView() {
     })();
   }, [authData]);
 
-  if (!authData) return <div style={{ color: "white" }}>Loading Panel...</div>;
+  if (!authData) return <div style={{ color: "white" }}>Loading...</div>;
 
-  const settings: BroadcasterSettings = {
+  const reset = () => {
+    setCafeName(config.cafeName);
+    setCafeTheme(config.cafeTheme);
+    setDrinkPrice(settings.baseDrinkPrice);
+    setToyPrice(settings.baseToyPrice);
+    setDisabledItemIds(settings.disabledItemIds);
+  };
+
+  const draftSettings: BroadcasterSettings = {
     id: authData.channelId,
     cafeName: cafeName,
     cafeTheme: cafeTheme as ThemeName,
@@ -130,13 +153,18 @@ export default function ConfigView() {
             </div>
           </div>
         </div>
-        <Button
-          variant="primary"
-          disabled={!loaded}
-          onClick={() => saveSettings(authData, settings)}
-        >
-          Save
-        </Button>
+        <div className="flex gap-2">
+          <Button
+            variant="primary"
+            disabled={!loaded}
+            onClick={() => saveSettings(authData, draftSettings)}
+          >
+            Save
+          </Button>
+          <Button variant="secondary" onClick={reset}>
+            Reset
+          </Button>
+        </div>
       </div>
     </ThemeProvider>
   );
