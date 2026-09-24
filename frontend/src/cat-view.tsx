@@ -1,10 +1,10 @@
 import { handlePurchase } from "./api/handlePurchase";
 import Button from "../prime/button";
-import type { MenuItem } from "../types";
+import type { Animal } from "../types";
 import { useState } from "react";
 import { TextInput } from "../prime/input";
 
-export default function CatView({ animal }: { animal: MenuItem }) {
+export default function CatView({ animal }: { animal: Animal }) {
   const [name, setName] = useState(animal.name);
   return (
     <div className="flex flex-col gap-6 p-4">

@@ -20,7 +20,6 @@ export default function Menu({
       <div className="border border-accent rounded-2xl flex flex-wrap p-3 gap-3 m-3 justify-center">
         {items.map((item, idx) => {
           const addPrice = item.type == "drink" ? baseDrinkPrice : baseToyPrice;
-          console.log(item, addPrice);
           return (
             <MenuItemButton
               key={idx}

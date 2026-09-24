@@ -1,4 +1,4 @@
-import type { MenuItem } from "../../types";
+import type { Animal } from "../../types";
 import { normalize } from "../../utils";
 
 export const ALL_TABS = ["adopt", "drink", "toy"] as const;
@@ -24,17 +24,7 @@ export const tabInfoByTab: Record<TabName, TabInfo> = {
   },
 };
 
-type FurColor = "white" | "gray" | "black" | "orange";
-type EyeColor = "";
-type Personality = "grumpy" | "happy" | "neutral";
-
-interface Animal {
-  furColor: FurColor;
-  eyeColor: EyeColor;
-  personality: Personality;
-}
-
-export const animals: MenuItem[] = [
+export const animals: Animal[] = [
   { id: 0, type: "adopt", name: "cat1", price: 0, joined: new Date() },
   { id: 1, type: "adopt", name: "cat2", price: 0, joined: new Date() },
   { id: 2, type: "adopt", name: "cat3", price: 0, joined: new Date() },

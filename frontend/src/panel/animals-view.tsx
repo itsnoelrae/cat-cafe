@@ -1,11 +1,11 @@
 import { useState } from "react";
-import type { MenuItem } from "../../types";
+import type { Animal, MenuItem } from "../../types";
 import Button from "../../prime/button";
 import { handlePurchase } from "../api/handlePurchase";
 import { animals } from "./types";
 import { MenuItemButton } from "./menu-item";
 
-const ownedAnimals: MenuItem[] = [
+const ownedAnimals: Animal[] = [
   { id: 0, type: "adopt", price: 0, name: "Owned", joined: new Date() },
 ];
 
@@ -60,7 +60,6 @@ export default function AnimalsView({ item }: { item: MenuItem }) {
   const [selectedAnimal, setSelectedAnimal] = useState<MenuItem | undefined>(
     undefined,
   );
-  console.log("animals view", item);
   return (
     <div className="flex flex-wrap gap-8 items-start">
       <AnimalList
