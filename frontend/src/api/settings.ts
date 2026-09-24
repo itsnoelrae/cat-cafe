@@ -25,7 +25,7 @@ export async function getSettings(
 ): Promise<DatabaseSettings | undefined> {
   const data = await request("api/get-config", authData);
   const disabledIds = await request("api/get-disabled-items", authData);
-  return data & disabledIds
+  return data
     ? {
         baseDrinkPrice: data.base_drink_price,
         baseToyPrice: data.base_toy_price,
