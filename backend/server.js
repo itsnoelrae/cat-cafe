@@ -8,6 +8,7 @@ import cors from "cors";
 import jwt from "jsonwebtoken";
 import { fileURLToPath } from "url";
 import { supabase } from "./utils/supabase.ts";
+import { generateTestAuth } from "./tests/generate-test-auth.ts";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -53,17 +54,16 @@ const throwServerError = (res, error) => {
 // This function talks to Twitch
 const verifyTwitchJWT = (req, res, next) => {
   const authHeader = req.headers.authorization;
-  if (!authHeader) {
+  if (!authHeader)
     return res.status(401).json({ error: "Missing Authorization header" });
-  }
 
-  const token = authHeader.split(" ")[1]; //Format is "Bearer <token>"
+  const token = authHeader.split(" ")[1]; // Format is "Bearer <token>"
 
   try {
     const secret = Buffer.from(process.env.TWITCH_EXTENSION_SECRET, "base64");
     const decoded = jwt.verify(token, secret);
 
-    req.twitchData = decoded; //Attach payload (broadcaster_id, etc.) to the request
+    req.twitchData = decoded; // Attach payload (broadcaster_id, etc.) to the request
     next();
   } catch (error) {
     console.error("Invalid Twitch Token:", error.message);
@@ -74,6 +74,13 @@ const verifyTwitchJWT = (req, res, next) => {
 app.get("/api/health", (req, res) => {
   res.json({ status: "Backend is connected!" });
 });
+
+if (process.env.ENABLE_DEV_TOKEN === "true") {
+  app.get("/dev/test-token", (req, res) => {
+    const { role } = req.query;
+    res.json(generateTestAuth({ role }));
+  });
+}
 
 app.get("/api/get-config", verifyTwitchJWT, async (req, res) => {
   try {

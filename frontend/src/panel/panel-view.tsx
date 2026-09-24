@@ -3,12 +3,12 @@ import { useEffect, useState } from "react";
 import "../index.css";
 import Menu from "./menu";
 import Tabs from "./tabs";
-import { menuItemByType, tabTypes } from "./menu-items";
+import { animals, tabTypes } from "./menu-items";
 import { type TwitchAuth } from "../../auth/types";
 import { createRoot } from "react-dom/client";
 import { ThemeProvider, type ThemeName } from "../themes";
 import { useCafeConfig } from "../twitch-ext-config";
-import { getItems, getSettings } from "../api/settings";
+import { getItems, getSettings, getTestAuth } from "../api/settings";
 import type { MenuItem } from "../../types";
 
 export default function PanelView() {
@@ -31,12 +31,10 @@ export default function PanelView() {
     if (Twitch?.ext && window.location.ancestorOrigins?.length > 0) {
       Twitch.ext.onAuthorized((auth: any) => setAuthData(auth));
     } else {
-      setAuthData({
-        channelId: "12345678",
-        clientId: "123",
-        token: "token",
-        userId: "mock_viewer",
-      });
+      (async () => {
+        const testAuth = await getTestAuth("viewer");
+        setAuthData(testAuth);
+      })();
     }
   }, []);
 
@@ -44,7 +42,8 @@ export default function PanelView() {
     if (!authData) return;
     (async () => {
       try {
-        const items = await getItems(authData);
+        const items =
+          currentTabName == "animals" ? animals : await getItems(authData);
         setItems(items);
         const settings = await getSettings(authData);
         if (settings) {
@@ -56,7 +55,7 @@ export default function PanelView() {
         console.error(err);
       }
     })();
-  }, [authData]);
+  }, [authData, currentTabName]);
 
   if (!authData) return <div style={{ color: "white" }}>Loading Panel...</div>;
 

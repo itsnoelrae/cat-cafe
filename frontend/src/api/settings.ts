@@ -3,7 +3,7 @@ import type {
   DatabaseSettings,
   TwitchAuth,
 } from "../../auth/types";
-import { useCafeConfig, writeConfig } from "../twitch-ext-config";
+import { writeConfig } from "../twitch-ext-config";
 
 const API_URL = "https://localhost:8080/";
 
@@ -22,6 +22,11 @@ async function request(
   const json = await res.json();
   if (!res.ok) throw new Error(`${res.status} ${path} failed: ${json.error}`);
   return json.data;
+}
+
+export async function getTestAuth(role: "viewer" | "broadcaster" = "viewer") {
+  const res = await fetch(`https://localhost:8080/dev/test-token?role=${role}`);
+  return res.json();
 }
 
 export function saveSettings(
@@ -44,13 +49,15 @@ export function getItems(authData: TwitchAuth) {
 
 export async function getSettings(
   authData: TwitchAuth,
-): Promise<DatabaseSettings> {
+): Promise<DatabaseSettings | undefined> {
   const data = await request("api/get-config", authData);
   const disabledIds = await request("api/get-disabled-items", authData);
-  return {
-    baseDrinkPrice: data.base_drink_price,
-    baseToyPrice: data.base_toy_price,
-    disabledItemIds: disabledIds,
-    animalIds: [],
-  };
+  return data & disabledIds
+    ? {
+        baseDrinkPrice: data.base_drink_price,
+        baseToyPrice: data.base_toy_price,
+        disabledItemIds: disabledIds,
+        animalIds: [],
+      }
+    : undefined;
 }
