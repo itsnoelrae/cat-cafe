@@ -7,9 +7,11 @@ import { type TwitchAuth } from "../../auth/types";
 import { createRoot } from "react-dom/client";
 import { ThemeProvider, type ThemeName } from "../themes";
 import { useCafeConfig } from "../twitch-ext-config";
-import { getItems, getSettings, getTestAuth } from "../api/settings";
+import { getSettings } from "../api/settings";
 import type { MenuItem } from "../../types";
 import { animals, tabInfoByTab, type TabName } from "./types";
+import { getTestAuth } from "../api/test-auth";
+import { getItems } from "../api/items";
 
 export default function PanelView() {
   const config = useCafeConfig();

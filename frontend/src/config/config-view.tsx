@@ -10,13 +10,10 @@ import type {
   DatabaseSettings,
 } from "../../auth/types";
 import { useCafeConfig } from "../twitch-ext-config";
-import {
-  getItems,
-  getSettings,
-  getTestAuth,
-  saveSettings,
-} from "../api/settings";
+import { getSettings, saveSettings } from "../api/settings";
 import type { MenuItem } from "../../types";
+import { getTestAuth } from "../api/test-auth";
+import { getItems } from "../api/items";
 
 const defaultSettings: DatabaseSettings = {
   baseDrinkPrice: 50,
