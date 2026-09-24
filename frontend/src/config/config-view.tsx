@@ -144,7 +144,7 @@ export default function ConfigView() {
                       }}
                     />
                     <span className={checked ? "" : "text-secondary"}>
-                      {item.base_price + (item.name == "water" ? 0 : addPrice)}
+                      {item.price + (item.name == "water" ? 0 : addPrice)}
                     </span>
                   </div>
                 );

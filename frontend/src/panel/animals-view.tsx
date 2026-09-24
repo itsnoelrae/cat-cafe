@@ -6,7 +6,7 @@ import { handlePurchase } from "../api/handlePurchase";
 import { animals } from "./types";
 
 const ownedAnimals: MenuItem[] = [
-  { id: 0, type: "adopt", base_price: 0, name: "Owned", joined: new Date() },
+  { id: 0, type: "adopt", price: 0, name: "Owned", joined: new Date() },
 ];
 
 export function AnimalList({
