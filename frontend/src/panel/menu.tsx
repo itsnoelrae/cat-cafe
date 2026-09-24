@@ -2,10 +2,10 @@ import { useState } from "react";
 
 import Dialog from "./dialog";
 import type { MenuItem } from "../../types";
-import { tabTypes } from "./menu-items";
 import AnimalsView from "./animals-view";
 import { normalize } from "../../utils";
 import CatView from "../cat-view";
+import { tabInfoByTab } from "./types";
 
 function MenuItemButton({
   addPrice,
@@ -28,7 +28,7 @@ function MenuItemButton({
         isOpen={isOpen}
         onBack={() => setIsOpen(false)}
         size="full"
-        title={tabTypes[item.type].confirmation(item.name)}
+        title={tabInfoByTab[item.type].confirmation(item.name)}
       >
         {item.type == "adopt" ? (
           <CatView animal={item} />

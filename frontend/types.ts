@@ -1,12 +1,9 @@
-export type TabInfo = {
-  subtitle: string;
-  confirmation: (name: string) => string;
-};
+import type { TabName } from "./src/panel/types";
 
 export type MenuItem = {
   id: number;
   name: string;
-  type: string;
+  type: TabName;
   base_price: number;
   img?: string;
   joined?: Date;

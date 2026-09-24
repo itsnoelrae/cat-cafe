@@ -1,4 +1,6 @@
-function Tab({
+import { ALL_TABS, type TabName } from "./types";
+
+function TabName({
   name,
   isCurrentTab,
   onClick,
@@ -21,18 +23,16 @@ function Tab({
 }
 
 export default function Tabs({
-  tabs,
   currentTab,
   setCurrentTab,
 }: {
-  tabs: string[];
-  currentTab: string;
-  setCurrentTab: (tab: string) => void;
+  currentTab: TabName;
+  setCurrentTab: (tab: TabName) => void;
 }) {
   return (
     <div className="flex justify-around bg-secondary">
-      {tabs.map((tab, idx) => (
-        <Tab
+      {ALL_TABS.map((tab, idx) => (
+        <TabName
           key={idx}
           name={tab.charAt(0).toUpperCase() + tab.slice(1)}
           isCurrentTab={currentTab === tab}

@@ -3,13 +3,13 @@ import { useEffect, useState } from "react";
 import "../index.css";
 import Menu from "./menu";
 import Tabs from "./tabs";
-import { animals, tabTypes } from "./menu-items";
 import { type TwitchAuth } from "../../auth/types";
 import { createRoot } from "react-dom/client";
 import { ThemeProvider, type ThemeName } from "../themes";
 import { useCafeConfig } from "../twitch-ext-config";
 import { getItems, getSettings, getTestAuth } from "../api/settings";
 import type { MenuItem } from "../../types";
+import { animals, tabInfoByTab, type TabName } from "./types";
 
 export default function PanelView() {
   const config = useCafeConfig();
@@ -19,7 +19,7 @@ export default function PanelView() {
   const [toyPrice, setToyPrice] = useState(200);
   const [items, setItems] = useState<MenuItem[]>([]);
   const [disabledItemIds, setDisabledItemIds] = useState<number[]>([]);
-  const [currentTabName, setCurrentTab] = useState("drink");
+  const [currentTabName, setCurrentTab] = useState<TabName>("drink");
   const [authData, setAuthData] = useState<TwitchAuth | null>(null);
 
   useEffect(() => {
@@ -43,7 +43,7 @@ export default function PanelView() {
     (async () => {
       try {
         const items =
-          currentTabName == "animals" ? animals : await getItems(authData);
+          currentTabName == "adopt" ? animals : await getItems(authData);
         setItems(items);
         const settings = await getSettings(authData);
         if (settings) {
@@ -64,15 +64,9 @@ export default function PanelView() {
       <div className="relative flex flex-col w-79.5 h-125 bg-background">
         <div className="bg-primary p-2 flex flex-col text-background">
           <span className="font-semibold text-2xl">{cafeName}</span>
-          <span>
-            {tabTypes[currentTabName as keyof typeof tabTypes]?.subtitle}
-          </span>
+          <span>{tabInfoByTab[currentTabName]?.subtitle}</span>
         </div>
-        <Tabs
-          tabs={Object.keys(tabTypes)}
-          currentTab={currentTabName}
-          setCurrentTab={setCurrentTab}
-        />
+        <Tabs currentTab={currentTabName} setCurrentTab={setCurrentTab} />
         <Menu
           baseDrinkPrice={drinkPrice}
           baseToyPrice={toyPrice}

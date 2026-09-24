@@ -2,8 +2,8 @@ import { useState } from "react";
 import type { MenuItem } from "../../types";
 import Dialog from "./dialog";
 import Button from "../../prime/button";
-import { animals } from "./menu-items";
 import { handlePurchase } from "../api/handlePurchase";
+import { animals } from "./types";
 
 const ownedAnimals: MenuItem[] = [
   { id: 0, type: "adopt", base_price: 0, name: "Owned", joined: new Date() },
