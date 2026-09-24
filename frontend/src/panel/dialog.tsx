@@ -1,5 +1,7 @@
 import { MdArrowBack } from "react-icons/md";
 
+export type DialogSize = "full" | "small";
+
 export default function Dialog({
   isOpen,
   onBack,
@@ -9,7 +11,7 @@ export default function Dialog({
 }: {
   isOpen: boolean;
   onBack: () => void;
-  size: "full" | "small";
+  size: DialogSize;
   title: string;
   children: React.ReactElement;
 }) {

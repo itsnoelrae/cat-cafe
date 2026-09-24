@@ -16,13 +16,23 @@ export const tabInfoByTab: Record<TabName, TabInfo> = {
   },
   drink: {
     subtitle: "Buy a drink!",
-    confirmation: (name) => `Buy ${name.toLowerCase()} for which cat?`,
+    confirmation: (name) => `Buy ${normalize(name)} for who?`,
   },
   toy: {
     subtitle: "Play with a toy",
-    confirmation: (name) => `Buy ${name.toLowerCase()} for which cat?`,
+    confirmation: (name) => `Buy ${normalize(name)} for who?`,
   },
 };
+
+type FurColor = "white" | "gray" | "black" | "orange";
+type EyeColor = "";
+type Personality = "grumpy" | "happy" | "neutral";
+
+interface Animal {
+  furColor: FurColor;
+  eyeColor: EyeColor;
+  personality: Personality;
+}
 
 export const animals: MenuItem[] = [
   { id: 0, type: "adopt", name: "cat1", price: 0, joined: new Date() },
