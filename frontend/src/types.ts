@@ -1,4 +1,4 @@
-import type { TabName } from "./src/panel/types";
+import type { TabName } from "./panel/types";
 
 export interface MenuItem {
   id: number;

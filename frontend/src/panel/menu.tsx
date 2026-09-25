@@ -1,4 +1,4 @@
-import type { MenuItem } from "../../types";
+import type { MenuItem } from "../types";
 import AnimalsView from "./animals-view";
 import CatView from "../cat-view";
 import { tabInfoByTab } from "./types";

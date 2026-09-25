@@ -1,4 +1,4 @@
-import type { Animal } from "../../types";
+import type { Animal } from "../types";
 import { normalize } from "../../utils";
 
 export const ALL_TABS = ["adopt", "drink", "toy"] as const;

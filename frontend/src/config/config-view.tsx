@@ -11,7 +11,7 @@ import type {
 } from "../../auth/types";
 import { useCafeConfig } from "../twitch-ext-config";
 import { getSettings, saveSettings } from "../api/settings";
-import type { MenuItem } from "../../types";
+import type { MenuItem } from "../types";
 import { getTestAuth } from "../api/test-auth";
 import { getItems } from "../api/items";
 

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { Animal, MenuItem } from "../../types";
+import type { Animal, MenuItem } from "../types";
 import Button from "../../prime/button";
 import { handlePurchase } from "../api/handlePurchase";
 import { animals } from "./types";
@@ -18,9 +18,9 @@ export function AnimalList({
 }: {
   item: MenuItem;
   title: string;
-  animals: MenuItem[];
-  selectedAnimal: MenuItem | undefined;
-  onClickAnimal: (item: MenuItem | undefined) => void;
+  animals: Animal[];
+  selectedAnimal: Animal | undefined;
+  onClickAnimal: (animal: Animal | undefined) => void;
 }) {
   return (
     <div className="flex flex-col gap-4 w-full">
@@ -57,7 +57,7 @@ export function AnimalList({
 }
 
 export default function AnimalsView({ item }: { item: MenuItem }) {
-  const [selectedAnimal, setSelectedAnimal] = useState<MenuItem | undefined>(
+  const [selectedAnimal, setSelectedAnimal] = useState<Animal | undefined>(
     undefined,
   );
   return (

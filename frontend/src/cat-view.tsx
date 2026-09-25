@@ -1,6 +1,6 @@
 import { handlePurchase } from "./api/handlePurchase";
 import Button from "../prime/button";
-import type { Animal } from "../types";
+import type { Animal } from "./types";
 import { useState } from "react";
 import { TextInput } from "../prime/input";
 

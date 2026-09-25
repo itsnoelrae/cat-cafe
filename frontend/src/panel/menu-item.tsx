@@ -1,4 +1,4 @@
-import type { MenuItem } from "../../types";
+import type { Animal, MenuItem } from "../types";
 import type { DialogSize } from "./dialog";
 import { normalize } from "../../utils";
 import Dialog from "./dialog";
@@ -11,7 +11,7 @@ export function MenuItemButton({
   closeDialog,
   children,
 }: {
-  item: MenuItem;
+  item: MenuItem | Animal;
   addPrice?: number;
   dialogOptions: { isOpen: boolean; size: DialogSize; title: string };
   onClick: () => void;
