@@ -12,7 +12,7 @@ export interface DatabaseSettings {
   baseDrinkPrice: number;
   baseToyPrice: number;
   disabledItemIds: number[];
-  animalIds: number[];
+  animalIds?: number[];
 }
 
 export interface BroadcasterSettings extends DatabaseSettings {

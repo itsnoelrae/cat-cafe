@@ -43,10 +43,16 @@ export default function PanelView() {
   useEffect(() => {
     if (!authData) return;
     (async () => {
+      const items =
+        currentTabName == "adopt" ? animals : await getItems(authData);
+      setItems(items);
+    })();
+  }, [authData, currentTabName]);
+
+  useEffect(() => {
+    if (!authData) return;
+    (async () => {
       try {
-        const items =
-          currentTabName == "adopt" ? animals : await getItems(authData);
-        setItems(items);
         const settings = await getSettings(authData);
         if (settings) {
           setDisabledItemIds(settings.disabledItemIds);
@@ -57,9 +63,9 @@ export default function PanelView() {
         console.error(err);
       }
     })();
-  }, [authData, currentTabName]);
+  }, [authData]);
 
-  if (!authData) return <div style={{ color: "white" }}>Loading Panel...</div>;
+  if (!authData) return <div>Loading...</div>;
 
   return (
     <ThemeProvider theme={cafeTheme}>

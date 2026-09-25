@@ -78,7 +78,7 @@ app.get("/api/health", (req, res) => {
 if (process.env.ENABLE_DEV_TOKEN === "true") {
   app.get("/dev/test-token", (req, res) => {
     const { role } = req.query;
-    res.json(generateTestAuth({ role }));
+    res.json(generateTestAuth(role));
   });
 }
 

@@ -8,9 +8,12 @@ export interface MenuItem {
   img?: string;
 }
 
-type FurColor = "white" | "gray" | "black" | "orange";
-type EyeColor = "";
-type Personality = "grumpy" | "happy" | "neutral";
+export const FUR_COLORS = ["white", "gray", "black", "orange"];
+type FurColor = (typeof FUR_COLORS)[number];
+export const EYE_COLORS = [""];
+type EyeColor = (typeof EYE_COLORS)[number];
+export const PERSONALITIES = ["grumpy", "happy", "neutral"];
+type Personality = (typeof PERSONALITIES)[number];
 
 export interface Animal extends MenuItem {
   furColor?: FurColor;
@@ -19,3 +22,5 @@ export interface Animal extends MenuItem {
   joined?: Date;
   adopted?: Date;
 }
+
+export type NewAnimal = Omit<Animal, "name" | "id" | "price">;

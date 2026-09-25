@@ -14,12 +14,13 @@ import { getSettings, saveSettings } from "../api/settings";
 import type { MenuItem } from "../types";
 import { getTestAuth } from "../api/test-auth";
 import { getItems } from "../api/items";
+import { generateCat } from "./generate-cat";
 
 const defaultSettings: DatabaseSettings = {
   baseDrinkPrice: 50,
   baseToyPrice: 150,
   disabledItemIds: [],
-  animalIds: [],
+  animalIds: undefined,
 };
 
 export default function ConfigView() {
@@ -34,6 +35,9 @@ export default function ConfigView() {
   const [toyPrice, setToyPrice] = useState(settings.baseToyPrice);
   const [disabledItemIds, setDisabledItemIds] = useState<number[]>(
     settings.disabledItemIds,
+  );
+  const [animalIds, setAnimalIds] = useState<number[] | undefined>(
+    settings.animalIds,
   );
   const [authData, setAuthData] = useState<TwitchAuth | null>(null);
   const [loaded, setLoaded] = useState(false);
@@ -66,15 +70,18 @@ export default function ConfigView() {
           setDisabledItemIds(settings.disabledItemIds);
           setDrinkPrice(settings.baseDrinkPrice);
           setToyPrice(settings.baseToyPrice);
+          setAnimalIds(settings.animalIds);
         }
         setLoaded(true);
+        if (settings && (!settings?.animalIds || settings.animalIds.length < 5))
+          console.log(generateCat());
       } catch (err) {
         console.error(err);
       }
     })();
   }, [authData]);
 
-  if (!authData) return <div style={{ color: "white" }}>Loading...</div>;
+  if (!authData) return <div>Loading...</div>;
 
   const reset = () => {
     setCafeName(config.cafeName);
@@ -123,6 +130,14 @@ export default function ConfigView() {
               value={toyPrice}
               onChange={setToyPrice}
             />
+
+            <div className="flex gap-1">
+              {loaded
+                ? animalIds?.map((animal) => (
+                    <div className="bg-white p-2"></div>
+                  ))
+                : "Loading..."}
+            </div>
           </div>
           <div className="flex flex-col items-start">
             <span>Menu</span>
