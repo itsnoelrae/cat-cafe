@@ -11,8 +11,8 @@ export interface TwitchAuth {
 export interface DatabaseSettings {
   baseDrinkPrice: number;
   baseToyPrice: number;
-  disabledItemIds: number[];
-  animalIds?: number[];
+  disabledItemIds: string[];
+  animalIds?: string[];
 }
 
 export interface BroadcasterSettings extends DatabaseSettings {

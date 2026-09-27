@@ -20,7 +20,7 @@ export default function PanelView() {
   const [drinkPrice, setDrinkPrice] = useState(50);
   const [toyPrice, setToyPrice] = useState(200);
   const [items, setItems] = useState<MenuItem[]>([]);
-  const [disabledItemIds, setDisabledItemIds] = useState<number[]>([]);
+  const [disabledItemIds, setDisabledItemIds] = useState<string[]>([]);
   const [currentTabName, setCurrentTab] = useState<TabName>("drink");
   const [authData, setAuthData] = useState<TwitchAuth | null>(null);
 

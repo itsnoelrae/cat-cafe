@@ -1,7 +1,7 @@
 import type { TabName } from "./panel/types";
 
 export interface MenuItem {
-  id: number;
+  id: string;
   name: string;
   type: TabName;
   price: number;
@@ -26,4 +26,4 @@ export interface Animal extends MenuItem {
   updatedAt?: Date;
 }
 
-export type NewAnimal = Omit<Animal, "name" | "id" | "price">;
+export type NewAnimal = Omit<Animal, "name" | "price">;

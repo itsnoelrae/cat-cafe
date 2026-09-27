@@ -33,10 +33,10 @@ export default function ConfigView() {
   const [settings, setSettings] = useState<DatabaseSettings>(defaultSettings);
   const [drinkPrice, setDrinkPrice] = useState(settings.baseDrinkPrice);
   const [toyPrice, setToyPrice] = useState(settings.baseToyPrice);
-  const [disabledItemIds, setDisabledItemIds] = useState<number[]>(
+  const [disabledItemIds, setDisabledItemIds] = useState<string[]>(
     settings.disabledItemIds,
   );
-  const [animalIds, setAnimalIds] = useState<number[] | undefined>(
+  const [animalIds, setAnimalIds] = useState<string[] | undefined>(
     settings.animalIds,
   );
   const [authData, setAuthData] = useState<TwitchAuth | null>(null);
@@ -75,8 +75,17 @@ export default function ConfigView() {
           setAnimalIds(settings.animalIds);
         }
         setLoaded(true);
-        if (settings && (!settings?.animalIds || settings.animalIds.length < 5))
-          console.log(generateCat());
+        const newCats: NewAnimal[] = [];
+        while (
+          settings &&
+          (!settings?.animalIds || settings.animalIds.length < 5)
+        ) {
+          newCats.push(generateCat(authData.channelId));
+        }
+        setAnimalIds([
+          ...(settings?.animalIds ?? []),
+          ...newCats.map((cat) => cat.id),
+        ]);
       } catch (err) {
         console.error(err);
       }
