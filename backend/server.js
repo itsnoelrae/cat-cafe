@@ -105,7 +105,8 @@ app.post("/api/save-config", verifyTwitchJWT, async (req, res) => {
         .json({ error: "Only the broadcaster can save settings" });
     }
 
-    const { baseDrinkPrice, baseToyPrice, disabledItemIds } = req.body;
+    const { baseDrinkPrice, baseToyPrice, disabledItemIds, animals } = req.body;
+
     const { data, error } = await supabase
       .from("broadcaster-settings")
       .upsert({
@@ -143,6 +144,29 @@ app.post("/api/save-config", verifyTwitchJWT, async (req, res) => {
         .in("item_id", toRemove);
       if (removed.error) return fail(res, removed.error);
     }
+
+    const animalsResponse = await supabase.from("placed-animals").upsert(
+      animals.map((animal) => ({
+        id: animal.id,
+        broadcaster_id: req.twitchData.channel_id,
+        species: animal.species,
+        updated_at: animal.updatedAt,
+      })),
+    );
+    if (animalsResponse.error) return fail(res, animalsResponse.error);
+
+    const cats = animals.filter((animal) => animal.species == "cat");
+    const catsResponse = await supabase.from("cats").upsert(
+      cats.map((cat) => ({
+        id: cat.id,
+        name: cat.name,
+        fur_color: cat.furColor,
+        eye_color: cat.eyeColor,
+        inner_color: cat.innerColor,
+        personality: cat.personality,
+      })),
+    );
+    if (catsResponse.error) return fail(res, catsResponse.error);
 
     return success(res, data);
   } catch (err) {

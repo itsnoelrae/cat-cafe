@@ -11,7 +11,7 @@ import type {
 } from "../../auth/types";
 import { useCafeConfig } from "../twitch-ext-config";
 import { getSettings, saveSettings } from "../api/settings";
-import type { Animal, Cat, MenuItem } from "../types";
+import { isCat, type Animal, type Cat, type MenuItem } from "../types";
 import { getTestAuth } from "../api/test-auth";
 import { getItems } from "../api/items";
 import { generateCat } from "./generate-cat";
@@ -106,7 +106,7 @@ export default function ConfigView() {
     cafeTheme: cafeTheme as ThemeName,
     baseDrinkPrice: drinkPrice,
     baseToyPrice: toyPrice,
-    animals: [],
+    animals: cafeAnimals,
     disabledItemIds: disabledItemIds,
   };
 
@@ -141,13 +141,11 @@ export default function ConfigView() {
             />
 
             <div className="flex gap-1">
-              {loaded
-                ? cafeAnimals?.map((animal) => (
-                    <div className="bg-white p-2" key={animal.id}>
-                      {animal.name}
-                    </div>
-                  ))
-                : "Loading..."}
+              {cafeAnimals?.map((animal) => (
+                <div className="bg-white p-2" key={animal.id}>
+                  {animal.name} {isCat(animal) && animal.eyeColor}
+                </div>
+              ))}
             </div>
           </div>
           <div className="flex flex-col items-start">

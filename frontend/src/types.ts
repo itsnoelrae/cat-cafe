@@ -40,4 +40,8 @@ export interface Cat extends Animal {
   personality: Personality;
 }
 
+export function isCat(animal: Animal | Cat) {
+  return "furColor" in animal;
+}
+
 export type NewCat = Omit<Cat, "name" | "price">;

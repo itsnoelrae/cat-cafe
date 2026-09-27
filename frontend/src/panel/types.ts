@@ -27,7 +27,8 @@ export const tabInfoByTab: Record<TabName, TabInfo> = {
 export const animals: Animal[] = [
   {
     broadcasterId: "",
-    id: 0,
+    id: "0",
+    species: "cat",
     type: "adopt",
     name: "cat1",
     price: 0,
@@ -35,7 +36,8 @@ export const animals: Animal[] = [
   },
   {
     broadcasterId: "",
-    id: 1,
+    id: "1",
+    species: "cat",
     type: "adopt",
     name: "cat2",
     price: 0,
@@ -43,7 +45,8 @@ export const animals: Animal[] = [
   },
   {
     broadcasterId: "",
-    id: 2,
+    id: "2",
+    species: "cat",
     type: "adopt",
     name: "cat3",
     price: 0,
@@ -51,7 +54,8 @@ export const animals: Animal[] = [
   },
   {
     broadcasterId: "",
-    id: 3,
+    id: "3",
+    species: "cat",
     type: "adopt",
     name: "cat4",
     price: 0,
@@ -59,7 +63,8 @@ export const animals: Animal[] = [
   },
   {
     broadcasterId: "",
-    id: 4,
+    id: "4",
+    species: "cat",
     type: "adopt",
     name: "cat5",
     price: 0,
