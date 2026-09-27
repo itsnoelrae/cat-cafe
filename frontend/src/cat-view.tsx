@@ -20,7 +20,7 @@ export default function CatView({ animal }: { animal: Animal }) {
           <div className="flex flex-col gap-1">
             <span className="text-left">Joined:</span>
             <span className="text-gray-400">
-              {animal.joined && animal.joined.toDateString()}
+              {animal.updatedAt && animal.updatedAt.toDateString()}
             </span>
           </div>
         </div>

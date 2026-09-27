@@ -18,12 +18,12 @@ export const PERSONALITIES = ["grumpy", "happy", "neutral"];
 type Personality = (typeof PERSONALITIES)[number];
 
 export interface Animal extends MenuItem {
+  broadcasterId: string;
   furColor?: FurColor;
   eyeColor?: EyeColor;
   innerColor?: InnerColor;
   personality?: Personality;
-  joined?: Date;
-  adopted?: Date;
+  updatedAt?: Date;
 }
 
 export type NewAnimal = Omit<Animal, "name" | "id" | "price">;

@@ -7,18 +7,19 @@ import {
   type NewAnimal,
 } from "../types";
 
-export function generateCat(): NewAnimal {
+export function generateCat(broadcasterId: string): NewAnimal {
   const furColor = getRandomElement(FUR_COLORS);
   const eyeColor = getRandomElement(EYE_COLORS);
   const innerColor = getRandomElement(INNER_COLORS);
   const personality = getRandomElement(PERSONALITIES);
 
   return {
+    broadcasterId,
     type: "adopt",
     furColor,
     eyeColor,
     innerColor,
     personality,
-    joined: new Date(),
+    updatedAt: new Date(),
   };
 }

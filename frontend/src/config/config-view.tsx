@@ -11,7 +11,7 @@ import type {
 } from "../../auth/types";
 import { useCafeConfig } from "../twitch-ext-config";
 import { getSettings, saveSettings } from "../api/settings";
-import type { MenuItem } from "../types";
+import type { MenuItem, NewAnimal } from "../types";
 import { getTestAuth } from "../api/test-auth";
 import { getItems } from "../api/items";
 import { generateCat } from "./generate-cat";
@@ -49,7 +49,9 @@ export default function ConfigView() {
 
   useEffect(() => {
     if (Twitch.ext && window.location.ancestorOrigins?.length > 0) {
-      Twitch.ext.onAuthorized((auth: any) => setAuthData(auth));
+      Twitch.ext.onAuthorized((auth: Twitch.ext.Authorized) =>
+        setAuthData(auth),
+      );
     } else {
       (async () => {
         const testAuth = await getTestAuth("broadcaster");
@@ -89,6 +91,7 @@ export default function ConfigView() {
     setDrinkPrice(settings.baseDrinkPrice);
     setToyPrice(settings.baseToyPrice);
     setDisabledItemIds(settings.disabledItemIds);
+    setAnimalIds(settings.animalIds);
   };
 
   const draftSettings: BroadcasterSettings = {

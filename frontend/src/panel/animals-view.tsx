@@ -6,7 +6,14 @@ import { animals } from "./types";
 import { MenuItemButton } from "./menu-item";
 
 const ownedAnimals: Animal[] = [
-  { id: 0, type: "adopt", price: 0, name: "Owned", joined: new Date() },
+  {
+    broadcasterId: "",
+    id: 0,
+    type: "adopt",
+    price: 0,
+    name: "Owned",
+    updatedAt: new Date(),
+  },
 ];
 
 export function AnimalList({

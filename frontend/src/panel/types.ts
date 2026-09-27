@@ -25,9 +25,44 @@ export const tabInfoByTab: Record<TabName, TabInfo> = {
 };
 
 export const animals: Animal[] = [
-  { id: 0, type: "adopt", name: "cat1", price: 0, joined: new Date() },
-  { id: 1, type: "adopt", name: "cat2", price: 0, joined: new Date() },
-  { id: 2, type: "adopt", name: "cat3", price: 0, joined: new Date() },
-  { id: 3, type: "adopt", name: "cat4", price: 0, joined: new Date() },
-  { id: 4, type: "adopt", name: "cat5", price: 0, joined: new Date() },
+  {
+    broadcasterId: "",
+    id: 0,
+    type: "adopt",
+    name: "cat1",
+    price: 0,
+    updatedAt: new Date(),
+  },
+  {
+    broadcasterId: "",
+    id: 1,
+    type: "adopt",
+    name: "cat2",
+    price: 0,
+    updatedAt: new Date(),
+  },
+  {
+    broadcasterId: "",
+    id: 2,
+    type: "adopt",
+    name: "cat3",
+    price: 0,
+    updatedAt: new Date(),
+  },
+  {
+    broadcasterId: "",
+    id: 3,
+    type: "adopt",
+    name: "cat4",
+    price: 0,
+    updatedAt: new Date(),
+  },
+  {
+    broadcasterId: "",
+    id: 4,
+    type: "adopt",
+    name: "cat5",
+    price: 0,
+    updatedAt: new Date(),
+  },
 ];
