@@ -10,14 +10,16 @@ import type {
   DatabaseSettings,
 } from "../../auth/types";
 import { useCafeConfig } from "../twitch-ext-config";
-import { getItems, getSettings, saveSettings } from "../api/settings";
-import type { MenuItem } from "../../types";
+import { getSettings, saveSettings } from "../api/settings";
+import { isCat, type Animal, type Cat, type MenuItem } from "../types";
+import { getTestAuth } from "../api/test-auth";
+import { getItems } from "../api/items";
+import { generateCat } from "./generate-cat";
 
 const defaultSettings: DatabaseSettings = {
   baseDrinkPrice: 50,
   baseToyPrice: 150,
   disabledItemIds: [],
-  animalIds: [],
 };
 
 export default function ConfigView() {
@@ -30,8 +32,11 @@ export default function ConfigView() {
   const [settings, setSettings] = useState<DatabaseSettings>(defaultSettings);
   const [drinkPrice, setDrinkPrice] = useState(settings.baseDrinkPrice);
   const [toyPrice, setToyPrice] = useState(settings.baseToyPrice);
-  const [disabledItemIds, setDisabledItemIds] = useState<number[]>(
+  const [disabledItemIds, setDisabledItemIds] = useState<string[]>(
     settings.disabledItemIds,
+  );
+  const [cafeAnimals, setAnimals] = useState<(Animal | Cat)[] | undefined>(
+    settings.animals,
   );
   const [authData, setAuthData] = useState<TwitchAuth | null>(null);
   const [loaded, setLoaded] = useState(false);
@@ -43,15 +48,14 @@ export default function ConfigView() {
 
   useEffect(() => {
     if (Twitch.ext && window.location.ancestorOrigins?.length > 0) {
-      Twitch.ext.onAuthorized((auth: any) => setAuthData(auth));
+      Twitch.ext.onAuthorized((auth: Twitch.ext.Authorized) =>
+        setAuthData(auth),
+      );
     } else {
-      setAuthData({
-        channelId: "12345678",
-        clientId: "123",
-        token: "token",
-        userId: "mock_viewer",
-        helixToken: "helix_token",
-      });
+      (async () => {
+        const testAuth = await getTestAuth("broadcaster");
+        setAuthData(testAuth);
+      })();
     }
   }, []);
 
@@ -69,13 +73,24 @@ export default function ConfigView() {
           setToyPrice(settings.baseToyPrice);
         }
         setLoaded(true);
+        const animals = [...(settings?.animals ?? [])];
+        while (animals.length < 5) {
+          const newCat = generateCat(authData.channelId);
+          const namedCat = {
+            ...newCat,
+            price: 0,
+            name: `Cat ${animals.length}`,
+          };
+          animals.push(namedCat);
+        }
+        setAnimals(animals);
       } catch (err) {
         console.error(err);
       }
     })();
   }, [authData]);
 
-  if (!authData) return <div style={{ color: "white" }}>Loading...</div>;
+  if (!authData) return <div>Loading...</div>;
 
   const reset = () => {
     setCafeName(config.cafeName);
@@ -91,7 +106,7 @@ export default function ConfigView() {
     cafeTheme: cafeTheme as ThemeName,
     baseDrinkPrice: drinkPrice,
     baseToyPrice: toyPrice,
-    animalIds: [],
+    animals: cafeAnimals,
     disabledItemIds: disabledItemIds,
   };
 
@@ -124,6 +139,14 @@ export default function ConfigView() {
               value={toyPrice}
               onChange={setToyPrice}
             />
+
+            <div className="flex gap-1">
+              {cafeAnimals?.map((animal) => (
+                <div className="bg-white p-2" key={animal.id}>
+                  {animal.name} {isCat(animal) && animal.eyeColor}
+                </div>
+              ))}
+            </div>
           </div>
           <div className="flex flex-col items-start">
             <span>Menu</span>
@@ -145,7 +168,7 @@ export default function ConfigView() {
                       }}
                     />
                     <span className={checked ? "" : "text-secondary"}>
-                      {item.base_price + (item.name == "water" ? 0 : addPrice)}
+                      {item.price + (item.name == "water" ? 0 : addPrice)}
                     </span>
                   </div>
                 );

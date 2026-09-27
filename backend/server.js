@@ -8,6 +8,7 @@ import cors from "cors";
 import jwt from "jsonwebtoken";
 import { fileURLToPath } from "url";
 import { supabase } from "./utils/supabase.ts";
+import { generateTestAuth } from "./tests/generate-test-auth.ts";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -53,17 +54,16 @@ const throwServerError = (res, error) => {
 // This function talks to Twitch
 const verifyTwitchJWT = (req, res, next) => {
   const authHeader = req.headers.authorization;
-  if (!authHeader) {
+  if (!authHeader)
     return res.status(401).json({ error: "Missing Authorization header" });
-  }
 
-  const token = authHeader.split(" ")[1]; //Format is "Bearer <token>"
+  const token = authHeader.split(" ")[1]; // Format is "Bearer <token>"
 
   try {
     const secret = Buffer.from(process.env.TWITCH_EXTENSION_SECRET, "base64");
     const decoded = jwt.verify(token, secret);
 
-    req.twitchData = decoded; //Attach payload (broadcaster_id, etc.) to the request
+    req.twitchData = decoded; // Attach payload (broadcaster_id, etc.) to the request
     next();
   } catch (error) {
     console.error("Invalid Twitch Token:", error.message);
@@ -74,6 +74,13 @@ const verifyTwitchJWT = (req, res, next) => {
 app.get("/api/health", (req, res) => {
   res.json({ status: "Backend is connected!" });
 });
+
+if (process.env.ENABLE_DEV_TOKEN === "true") {
+  app.get("/dev/test-token", (req, res) => {
+    const { role } = req.query;
+    res.json(generateTestAuth(role));
+  });
+}
 
 app.get("/api/get-config", verifyTwitchJWT, async (req, res) => {
   try {
@@ -98,7 +105,8 @@ app.post("/api/save-config", verifyTwitchJWT, async (req, res) => {
         .json({ error: "Only the broadcaster can save settings" });
     }
 
-    const { baseDrinkPrice, baseToyPrice, disabledItemIds } = req.body;
+    const { baseDrinkPrice, baseToyPrice, disabledItemIds, animals } = req.body;
+
     const { data, error } = await supabase
       .from("broadcaster-settings")
       .upsert({
@@ -137,6 +145,29 @@ app.post("/api/save-config", verifyTwitchJWT, async (req, res) => {
       if (removed.error) return fail(res, removed.error);
     }
 
+    const animalsResponse = await supabase.from("placed-animals").upsert(
+      animals.map((animal) => ({
+        id: animal.id,
+        broadcaster_id: req.twitchData.channel_id,
+        species: animal.species,
+        updated_at: animal.updatedAt,
+      })),
+    );
+    if (animalsResponse.error) return fail(res, animalsResponse.error);
+
+    const cats = animals.filter((animal) => animal.species == "cat");
+    const catsResponse = await supabase.from("cats").upsert(
+      cats.map((cat) => ({
+        id: cat.id,
+        name: cat.name,
+        fur_color: cat.furColor,
+        eye_color: cat.eyeColor,
+        inner_color: cat.innerColor,
+        personality: cat.personality,
+      })),
+    );
+    if (catsResponse.error) return fail(res, catsResponse.error);
+
     return success(res, data);
   } catch (err) {
     throwServerError(res, err);
@@ -163,6 +194,36 @@ app.get("/api/get-disabled-items", verifyTwitchJWT, async (req, res) => {
 
     const itemIds = data.map((row) => row.item_id);
     return success(res, itemIds);
+  } catch (err) {
+    throwServerError(res, err);
+  }
+});
+
+app.get("/api/get-cafe-animals", verifyTwitchJWT, async (req, res) => {
+  try {
+    const { data, error } = await supabase
+      .from("placed-animals")
+      .select("*")
+      .eq("broadcaster_id", req.twitchData.channel_id);
+    if (error) return fail(res, error);
+
+    const cafeAnimals = data.filter((row) => row.userId == null);
+    const specialAnimals = cafeAnimals.filter(
+      (animal) => animal.species != "cat",
+    );
+    const catIds = cafeAnimals
+      .filter((animal) => animal.species == "cat")
+      .map((cat) => cat.id);
+
+    const response = await supabase.from("cats").select("*").in("id", catIds);
+    if (response.error) return fail(res, response.error);
+    const cats = response.data.map((cat) => ({
+      ...cafeAnimals.find((animal) => animal.id == cat.id),
+      ...cat,
+    }));
+
+    const allAnimals = [...specialAnimals, ...cats];
+    return success(res, allAnimals);
   } catch (err) {
     throwServerError(res, err);
   }

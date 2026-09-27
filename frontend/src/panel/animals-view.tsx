@@ -1,36 +1,62 @@
 import { useState } from "react";
-import type { MenuItem } from "../../types";
-import Dialog from "./dialog";
+import type { Animal, MenuItem } from "../types";
 import Button from "../../prime/button";
-import { animals } from "./menu-items";
 import { handlePurchase } from "../api/handlePurchase";
+import { animals } from "./types";
+import { MenuItemButton } from "./menu-item";
 
-const ownedAnimals: MenuItem[] = [
-  { id: 0, type: "adopt", base_price: 0, name: "Owned", joined: new Date() },
+const ownedAnimals: Animal[] = [
+  {
+    broadcasterId: "",
+    id: 0,
+    type: "adopt",
+    price: 0,
+    name: "Owned",
+    updatedAt: new Date(),
+  },
 ];
 
 export function AnimalList({
+  item,
   title,
   animals,
+  selectedAnimal,
   onClickAnimal,
 }: {
+  item: MenuItem;
   title: string;
-  animals: MenuItem[];
-  onClickAnimal: (item: MenuItem) => void;
+  animals: Animal[];
+  selectedAnimal: Animal | undefined;
+  onClickAnimal: (animal: Animal | undefined) => void;
 }) {
   return (
     <div className="flex flex-col gap-4 w-full">
       <span className="bg-secondary">{title}</span>
-      <div className="flex flex-wrap gap-2 px-4">
+      <div className="rounded-2xl flex flex-wrap p-3 gap-3 justify-center">
         {animals.map((animal) => (
-          <div
+          <MenuItemButton
             key={animal.id}
+            item={animal}
+            dialogOptions={{
+              isOpen: selectedAnimal == animal,
+              size: "small",
+              title: `Purchase for ${item.price} bits?`,
+            }}
             onClick={() => onClickAnimal(animal)}
-            className="border border-accent cursor-pointer rounded-xl flex flex-col items-start p-2 shadow-md active:shadow-none"
+            closeDialog={() => onClickAnimal(undefined)}
           >
-            <span>{animal.name}</span>
-            <img src={animal.img} alt={animal.name} className="h-30 w-30" />
-          </div>
+            <div className="flex gap-2 justify-center">
+              <Button
+                onClick={() => onClickAnimal(undefined)}
+                variant="secondary"
+              >
+                Cancel
+              </Button>
+              <Button onClick={() => handlePurchase(item)} variant="primary">
+                Purchase
+              </Button>
+            </div>
+          </MenuItemButton>
         ))}
       </div>
     </div>
@@ -38,39 +64,25 @@ export function AnimalList({
 }
 
 export default function AnimalsView({ item }: { item: MenuItem }) {
-  const [selectedAnimal, setSelectedAnimal] = useState<MenuItem | undefined>(
+  const [selectedAnimal, setSelectedAnimal] = useState<Animal | undefined>(
     undefined,
   );
   return (
     <div className="flex flex-wrap gap-8 items-start">
       <AnimalList
+        item={item}
         title="Your Animals"
         animals={ownedAnimals}
+        selectedAnimal={selectedAnimal}
         onClickAnimal={setSelectedAnimal}
       />
       <AnimalList
+        item={item}
         title="Cafe Animals"
         animals={animals}
+        selectedAnimal={selectedAnimal}
         onClickAnimal={setSelectedAnimal}
       />
-      <Dialog
-        isOpen={selectedAnimal != undefined}
-        onBack={() => setSelectedAnimal(undefined)}
-        size="small"
-        title={`Purchase for ${item.base_price} bits?`}
-      >
-        <div className="flex gap-2 justify-center">
-          <Button
-            onClick={() => setSelectedAnimal(undefined)}
-            variant="secondary"
-          >
-            Cancel
-          </Button>
-          <Button onClick={() => handlePurchase(item)} variant="primary">
-            Purchase
-          </Button>
-        </div>
-      </Dialog>
     </div>
   );
 }

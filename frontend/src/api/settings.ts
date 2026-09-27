@@ -3,26 +3,9 @@ import type {
   DatabaseSettings,
   TwitchAuth,
 } from "../../auth/types";
-import { useCafeConfig, writeConfig } from "../twitch-ext-config";
-
-const API_URL = "https://localhost:8080/";
-
-async function request(
-  path: string,
-  authData: TwitchAuth,
-  init: RequestInit = {},
-) {
-  const res = await fetch(`${API_URL}${path}`, {
-    ...init,
-    headers: {
-      Authorization: `Bearer ${authData.token}`,
-      ...(init.body ? { "Content-Type": "application/json" } : {}),
-    },
-  });
-  const json = await res.json();
-  if (!res.ok) throw new Error(`${res.status} ${path} failed: ${json.error}`);
-  return json.data;
-}
+import { writeConfig } from "../twitch-ext-config";
+import type { Animal, Cat } from "../types";
+import { request } from "./request";
 
 export function saveSettings(
   authData: TwitchAuth,
@@ -38,19 +21,60 @@ export function saveSettings(
   });
 }
 
-export function getItems(authData: TwitchAuth) {
-  return request("api/get-items", authData);
-}
-
 export async function getSettings(
   authData: TwitchAuth,
-): Promise<DatabaseSettings> {
+): Promise<DatabaseSettings | undefined> {
   const data = await request("api/get-config", authData);
   const disabledIds = await request("api/get-disabled-items", authData);
-  return {
-    baseDrinkPrice: data.base_drink_price,
-    baseToyPrice: data.base_toy_price,
-    disabledItemIds: disabledIds,
-    animalIds: [],
+  const animals = await request("api/get-cafe-animals", authData);
+  return data
+    ? {
+        baseDrinkPrice: data.base_drink_price,
+        baseToyPrice: data.base_toy_price,
+        disabledItemIds: disabledIds,
+        animals: animals.map((animal: animalJson | catJson) =>
+          animalFromJson(animal),
+        ),
+      }
+    : undefined;
+}
+
+interface animalJson {
+  id: string;
+  broadcaster_id: string;
+  user_id?: string;
+  species: string;
+  updated_at: Date;
+}
+
+interface catJson extends animalJson {
+  name: string;
+  fur_color: string;
+  eye_color: string;
+  inner_color: string;
+  personality: string;
+}
+
+function isCatJson(animal: animalJson | catJson) {
+  return "fur_color" in animal;
+}
+
+function animalFromJson(animal: animalJson | catJson): Animal | Cat {
+  const convertedAnimal = {
+    id: animal.id,
+    broadcasterId: animal.broadcaster_id,
+    userId: animal.user_id,
+    species: animal.species,
+    updatedAt: animal.updated_at,
   };
+  return isCatJson(animal)
+    ? ({
+        ...convertedAnimal,
+        name: animal.name,
+        furColor: animal.fur_color,
+        eyeColor: animal.eye_color,
+        innerColor: animal.inner_color,
+        personality: animal.personality,
+      } as Cat)
+    : (convertedAnimal as Animal);
 }

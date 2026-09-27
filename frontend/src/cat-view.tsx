@@ -1,10 +1,10 @@
 import { handlePurchase } from "./api/handlePurchase";
 import Button from "../prime/button";
-import type { MenuItem } from "../types";
+import type { Animal } from "./types";
 import { useState } from "react";
 import { TextInput } from "../prime/input";
 
-export default function CatView({ animal }: { animal: MenuItem }) {
+export default function CatView({ animal }: { animal: Animal }) {
   const [name, setName] = useState(animal.name);
   return (
     <div className="flex flex-col gap-6 p-4">
@@ -20,7 +20,7 @@ export default function CatView({ animal }: { animal: MenuItem }) {
           <div className="flex flex-col gap-1">
             <span className="text-left">Joined:</span>
             <span className="text-gray-400">
-              {animal.joined && animal.joined.toDateString()}
+              {animal.updatedAt && animal.updatedAt.toDateString()}
             </span>
           </div>
         </div>

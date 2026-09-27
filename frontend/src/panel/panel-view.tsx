@@ -3,13 +3,15 @@ import { useEffect, useState } from "react";
 import "../index.css";
 import Menu from "./menu";
 import Tabs from "./tabs";
-import { menuItemByType, tabTypes } from "./menu-items";
 import { type TwitchAuth } from "../../auth/types";
 import { createRoot } from "react-dom/client";
 import { ThemeProvider, type ThemeName } from "../themes";
 import { useCafeConfig } from "../twitch-ext-config";
-import { getItems, getSettings } from "../api/settings";
-import type { MenuItem } from "../../types";
+import { getSettings } from "../api/settings";
+import type { MenuItem } from "../types";
+import { animals, tabInfoByTab, type TabName } from "./types";
+import { getTestAuth } from "../api/test-auth";
+import { getItems } from "../api/items";
 
 export default function PanelView() {
   const config = useCafeConfig();
@@ -18,8 +20,8 @@ export default function PanelView() {
   const [drinkPrice, setDrinkPrice] = useState(50);
   const [toyPrice, setToyPrice] = useState(200);
   const [items, setItems] = useState<MenuItem[]>([]);
-  const [disabledItemIds, setDisabledItemIds] = useState<number[]>([]);
-  const [currentTabName, setCurrentTab] = useState("drink");
+  const [disabledItemIds, setDisabledItemIds] = useState<string[]>([]);
+  const [currentTabName, setCurrentTab] = useState<TabName>("drink");
   const [authData, setAuthData] = useState<TwitchAuth | null>(null);
 
   useEffect(() => {
@@ -31,21 +33,26 @@ export default function PanelView() {
     if (Twitch?.ext && window.location.ancestorOrigins?.length > 0) {
       Twitch.ext.onAuthorized((auth: any) => setAuthData(auth));
     } else {
-      setAuthData({
-        channelId: "12345678",
-        clientId: "123",
-        token: "token",
-        userId: "mock_viewer",
-      });
+      (async () => {
+        const testAuth = await getTestAuth("viewer");
+        setAuthData(testAuth);
+      })();
     }
   }, []);
 
   useEffect(() => {
     if (!authData) return;
     (async () => {
+      const items =
+        currentTabName == "adopt" ? animals : await getItems(authData);
+      setItems(items);
+    })();
+  }, [authData, currentTabName]);
+
+  useEffect(() => {
+    if (!authData) return;
+    (async () => {
       try {
-        const items = await getItems(authData);
-        setItems(items);
         const settings = await getSettings(authData);
         if (settings) {
           setDisabledItemIds(settings.disabledItemIds);
@@ -58,22 +65,16 @@ export default function PanelView() {
     })();
   }, [authData]);
 
-  if (!authData) return <div style={{ color: "white" }}>Loading Panel...</div>;
+  if (!authData) return <div>Loading...</div>;
 
   return (
     <ThemeProvider theme={cafeTheme}>
       <div className="relative flex flex-col w-79.5 h-125 bg-background">
         <div className="bg-primary p-2 flex flex-col text-background">
           <span className="font-semibold text-2xl">{cafeName}</span>
-          <span>
-            {tabTypes[currentTabName as keyof typeof tabTypes]?.subtitle}
-          </span>
+          <span>{tabInfoByTab[currentTabName]?.subtitle}</span>
         </div>
-        <Tabs
-          tabs={Object.keys(tabTypes)}
-          currentTab={currentTabName}
-          setCurrentTab={setCurrentTab}
-        />
+        <Tabs currentTab={currentTabName} setCurrentTab={setCurrentTab} />
         <Menu
           baseDrinkPrice={drinkPrice}
           baseToyPrice={toyPrice}
