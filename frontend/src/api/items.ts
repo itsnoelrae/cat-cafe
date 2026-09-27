@@ -1,5 +1,5 @@
 import type { TwitchAuth } from "../../auth/types";
-import type { MenuItem } from "../types";
+import type { Item } from "../types";
 import { request } from "./request";
 
 export async function getItems(authData: TwitchAuth) {
@@ -11,6 +11,6 @@ export async function getItems(authData: TwitchAuth) {
         name: item.name,
         type: item.type,
         price: item.base_price,
-      }) as MenuItem,
+      }) as Item,
   );
 }

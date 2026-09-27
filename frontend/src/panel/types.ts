@@ -1,4 +1,4 @@
-import type { Animal } from "../types";
+import type { BaseAnimal } from "../types";
 import { normalize } from "../../utils";
 
 export const ALL_TABS = ["adopt", "drink", "toy"] as const;
@@ -24,7 +24,7 @@ export const tabInfoByTab: Record<TabName, TabInfo> = {
   },
 };
 
-export const animals: Animal[] = [
+export const animals: BaseAnimal[] = [
   {
     broadcasterId: "",
     id: "0",

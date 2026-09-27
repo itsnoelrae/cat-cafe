@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { Animal, MenuItem } from "../types";
+import type { Animal, Item } from "../types";
 import Button from "../../prime/button";
 import { handlePurchase } from "../api/handlePurchase";
 import { animals } from "./types";
@@ -8,7 +8,8 @@ import { MenuItemButton } from "./menu-item";
 const ownedAnimals: Animal[] = [
   {
     broadcasterId: "",
-    id: 0,
+    id: "0",
+    species: "cat",
     type: "adopt",
     price: 0,
     name: "Owned",
@@ -23,7 +24,7 @@ export function AnimalList({
   selectedAnimal,
   onClickAnimal,
 }: {
-  item: MenuItem;
+  item: Item;
   title: string;
   animals: Animal[];
   selectedAnimal: Animal | undefined;
@@ -63,7 +64,7 @@ export function AnimalList({
   );
 }
 
-export default function AnimalsView({ item }: { item: MenuItem }) {
+export default function AnimalsListsView({ item }: { item: Item }) {
   const [selectedAnimal, setSelectedAnimal] = useState<Animal | undefined>(
     undefined,
   );

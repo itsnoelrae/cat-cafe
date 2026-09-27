@@ -1,5 +1,5 @@
 import type { ThemeName } from "../src/themes";
-import type { Animal, Cat } from "../src/types";
+import type { Animal } from "../src/types";
 
 export interface TwitchAuth {
   channelId: string;
@@ -13,7 +13,7 @@ export interface DatabaseSettings {
   baseDrinkPrice: number;
   baseToyPrice: number;
   disabledItemIds: string[];
-  animals?: (Animal | Cat)[];
+  animals?: Animal[];
 }
 
 export interface BroadcasterSettings extends DatabaseSettings {

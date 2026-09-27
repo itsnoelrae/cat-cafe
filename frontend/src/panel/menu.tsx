@@ -1,6 +1,6 @@
-import type { MenuItem } from "../types";
-import AnimalsView from "./animals-view";
-import CatView from "../cat-view";
+import { isAnimal, type MenuItem } from "../types";
+import AnimalsListsView from "./animals-view";
+import AnimalView from "../animal-view";
 import { tabInfoByTab } from "./types";
 import { MenuItemButton } from "./menu-item";
 import { useState } from "react";
@@ -33,10 +33,10 @@ export default function Menu({
               closeDialog={() => setChosenItem(undefined)}
               onClick={() => setChosenItem(item)}
             >
-              {item.type == "adopt" ? (
-                <CatView animal={item} />
+              {isAnimal(item) ? (
+                <AnimalView animal={item} />
               ) : (
-                <AnimalsView
+                <AnimalsListsView
                   item={{
                     ...item,
                     price: item.price + (item.name == "water" ? 0 : addPrice),
