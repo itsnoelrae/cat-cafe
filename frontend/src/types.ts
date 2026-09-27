@@ -8,16 +8,19 @@ export interface MenuItem {
   img?: string;
 }
 
-export const FUR_COLORS = ["white", "gray", "black", "orange"];
+export const FUR_COLORS = ["white", "gray", "black", "orange", "cream"];
 type FurColor = (typeof FUR_COLORS)[number];
-export const EYE_COLORS = [""];
+export const EYE_COLORS = ["green", "blue", "amber", "gold", "yellow"];
 type EyeColor = (typeof EYE_COLORS)[number];
+export const INNER_COLORS = ["red", "pink", "black"];
+type InnerColor = (typeof INNER_COLORS)[number];
 export const PERSONALITIES = ["grumpy", "happy", "neutral"];
 type Personality = (typeof PERSONALITIES)[number];
 
 export interface Animal extends MenuItem {
   furColor?: FurColor;
   eyeColor?: EyeColor;
+  innerColor?: InnerColor;
   personality?: Personality;
   joined?: Date;
   adopted?: Date;
