@@ -11,7 +11,7 @@ import type {
 } from "../../auth/types";
 import { useCafeConfig } from "../twitch-ext-config";
 import { getSettings, saveSettings } from "../api/settings";
-import type { MenuItem, NewAnimal } from "../types";
+import type { Animal, Cat, MenuItem } from "../types";
 import { getTestAuth } from "../api/test-auth";
 import { getItems } from "../api/items";
 import { generateCat } from "./generate-cat";
@@ -20,7 +20,6 @@ const defaultSettings: DatabaseSettings = {
   baseDrinkPrice: 50,
   baseToyPrice: 150,
   disabledItemIds: [],
-  animalIds: undefined,
 };
 
 export default function ConfigView() {
@@ -36,8 +35,8 @@ export default function ConfigView() {
   const [disabledItemIds, setDisabledItemIds] = useState<string[]>(
     settings.disabledItemIds,
   );
-  const [animalIds, setAnimalIds] = useState<string[] | undefined>(
-    settings.animalIds,
+  const [cafeAnimals, setAnimals] = useState<(Animal | Cat)[] | undefined>(
+    settings.animals,
   );
   const [authData, setAuthData] = useState<TwitchAuth | null>(null);
   const [loaded, setLoaded] = useState(false);
@@ -72,20 +71,19 @@ export default function ConfigView() {
           setDisabledItemIds(settings.disabledItemIds);
           setDrinkPrice(settings.baseDrinkPrice);
           setToyPrice(settings.baseToyPrice);
-          setAnimalIds(settings.animalIds);
         }
         setLoaded(true);
-        const newCats: NewAnimal[] = [];
-        while (
-          settings &&
-          (!settings?.animalIds || settings.animalIds.length < 5)
-        ) {
-          newCats.push(generateCat(authData.channelId));
+        const animals = [...(settings?.animals ?? [])];
+        while (animals.length < 5) {
+          const newCat = generateCat(authData.channelId);
+          const namedCat = {
+            ...newCat,
+            price: 0,
+            name: `Cat ${animals.length}`,
+          };
+          animals.push(namedCat);
         }
-        setAnimalIds([
-          ...(settings?.animalIds ?? []),
-          ...newCats.map((cat) => cat.id),
-        ]);
+        setAnimals(animals);
       } catch (err) {
         console.error(err);
       }
@@ -100,7 +98,6 @@ export default function ConfigView() {
     setDrinkPrice(settings.baseDrinkPrice);
     setToyPrice(settings.baseToyPrice);
     setDisabledItemIds(settings.disabledItemIds);
-    setAnimalIds(settings.animalIds);
   };
 
   const draftSettings: BroadcasterSettings = {
@@ -109,7 +106,7 @@ export default function ConfigView() {
     cafeTheme: cafeTheme as ThemeName,
     baseDrinkPrice: drinkPrice,
     baseToyPrice: toyPrice,
-    animalIds: [],
+    animals: [],
     disabledItemIds: disabledItemIds,
   };
 
@@ -145,8 +142,10 @@ export default function ConfigView() {
 
             <div className="flex gap-1">
               {loaded
-                ? animalIds?.map((animal) => (
-                    <div className="bg-white p-2"></div>
+                ? cafeAnimals?.map((animal) => (
+                    <div className="bg-white p-2" key={animal.id}>
+                      {animal.name}
+                    </div>
                   ))
                 : "Loading..."}
             </div>
