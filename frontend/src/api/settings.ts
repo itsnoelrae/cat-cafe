@@ -4,6 +4,7 @@ import type {
   TwitchAuth,
 } from "../../auth/types";
 import { writeConfig } from "../twitch-ext-config";
+import type { Animal, Cat } from "../types";
 import { request } from "./request";
 
 export function saveSettings(
@@ -31,7 +32,49 @@ export async function getSettings(
         baseDrinkPrice: data.base_drink_price,
         baseToyPrice: data.base_toy_price,
         disabledItemIds: disabledIds,
-        animals: animals,
+        animals: animals.map((animal: animalJson | catJson) =>
+          animalFromJson(animal),
+        ),
       }
     : undefined;
+}
+
+interface animalJson {
+  id: string;
+  broadcaster_id: string;
+  user_id?: string;
+  species: string;
+  updated_at: Date;
+}
+
+interface catJson extends animalJson {
+  name: string;
+  fur_color: string;
+  eye_color: string;
+  inner_color: string;
+  personality: string;
+}
+
+function isCatJson(animal: animalJson | catJson) {
+  return "fur_color" in animal;
+}
+
+function animalFromJson(animal: animalJson | catJson): Animal | Cat {
+  const convertedAnimal = {
+    id: animal.id,
+    broadcasterId: animal.broadcaster_id,
+    userId: animal.user_id,
+    species: animal.species,
+    updatedAt: animal.updated_at,
+  };
+  return isCatJson(animal)
+    ? ({
+        ...convertedAnimal,
+        name: animal.name,
+        furColor: animal.fur_color,
+        eyeColor: animal.eye_color,
+        innerColor: animal.inner_color,
+        personality: animal.personality,
+      } as Cat)
+    : (convertedAnimal as Animal);
 }
