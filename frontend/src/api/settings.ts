@@ -25,12 +25,13 @@ export async function getSettings(
 ): Promise<DatabaseSettings | undefined> {
   const data = await request("api/get-config", authData);
   const disabledIds = await request("api/get-disabled-items", authData);
+  const animals = await request("api/get-cafe-animals", authData);
   return data
     ? {
         baseDrinkPrice: data.base_drink_price,
         baseToyPrice: data.base_toy_price,
         disabledItemIds: disabledIds,
-        animalIds: [],
+        animals: animals,
       }
     : undefined;
 }

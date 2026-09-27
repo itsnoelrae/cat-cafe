@@ -175,6 +175,36 @@ app.get("/api/get-disabled-items", verifyTwitchJWT, async (req, res) => {
   }
 });
 
+app.get("/api/get-cafe-animals", verifyTwitchJWT, async (req, res) => {
+  try {
+    const { data, error } = await supabase
+      .from("placed-animals")
+      .select("*")
+      .eq("broadcaster_id", req.twitchData.channel_id);
+    if (error) return fail(res, error);
+
+    const cafeAnimals = data.filter((row) => row.userId == null);
+    const specialAnimals = cafeAnimals.filter(
+      (animal) => animal.species != "cat",
+    );
+    const catIds = cafeAnimals
+      .filter((animal) => animal.species == "cat")
+      .map((cat) => cat.id);
+
+    const response = await supabase.from("cats").select("*").in("id", catIds);
+    if (response.error) return fail(res, response.error);
+    const cats = response.data.map((cat) => ({
+      ...cafeAnimals.find((animal) => animal.id == cat.id),
+      ...cat,
+    }));
+
+    const allAnimals = [...specialAnimals, ...cats];
+    return success(res, allAnimals);
+  } catch (err) {
+    throwServerError(res, err);
+  }
+});
+
 // Bits Transaction Webhook
 app.post("/api/bits-transaction", verifyTwitchJWT, (req, res) => {
   const { sku, amount } = req.body;

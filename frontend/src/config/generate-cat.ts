@@ -4,10 +4,10 @@ import {
   FUR_COLORS,
   INNER_COLORS,
   PERSONALITIES,
-  type NewAnimal,
+  type NewCat,
 } from "../types";
 
-export function generateCat(broadcasterId: string): NewAnimal {
+export function generateCat(broadcasterId: string): NewCat {
   const id = crypto.randomUUID();
   const furColor = getRandomElement(FUR_COLORS);
   const eyeColor = getRandomElement(EYE_COLORS);
@@ -17,6 +17,8 @@ export function generateCat(broadcasterId: string): NewAnimal {
   return {
     id,
     broadcasterId,
+    userId: undefined,
+    species: "cat",
     type: "adopt",
     furColor,
     eyeColor,

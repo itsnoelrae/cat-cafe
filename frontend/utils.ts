@@ -6,7 +6,6 @@ export function normalize(str: string) {
     .join(" ");
 }
 
-export function getRandomElement(list: Array<string>) {
-  if (!list) return "";
+export function getRandomElement<T>(list: readonly T[]): T {
   return list[Math.floor(list.length * Math.random())];
 }
