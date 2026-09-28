@@ -12,7 +12,6 @@ import type { Item, Animal } from "../types";
 import { tabInfoByTab, type TabName } from "./types";
 import { getTestAuth } from "../api/test-auth";
 import { getItems } from "../api/items";
-import { generateCat } from "../cat";
 
 export default function PanelView() {
   const config = useCafeConfig();
@@ -60,18 +59,8 @@ export default function PanelView() {
           setDisabledItemIds(settings.disabledItemIds);
           setDrinkPrice(settings.baseDrinkPrice);
           setToyPrice(settings.baseToyPrice);
+          setAnimals(settings.animals ?? []);
         }
-        const animals = [...(settings?.animals ?? [])];
-        while (animals.length < 5) {
-          const newCat = generateCat(authData.channelId);
-          const namedCat = {
-            ...newCat,
-            price: 0,
-            name: `Cat ${animals.length}`,
-          };
-          animals.push(namedCat);
-        }
-        setAnimals(animals);
       } catch (err) {
         console.error(err);
       }
