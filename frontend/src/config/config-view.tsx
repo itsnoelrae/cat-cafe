@@ -14,7 +14,7 @@ import { getSettings, saveSettings } from "../api/settings";
 import { isCat, type Animal, type Item } from "../types";
 import { getTestAuth } from "../api/test-auth";
 import { getItems } from "../api/items";
-import { generateCat } from "./generate-cat";
+import { generateCat } from "./cat";
 
 const defaultSettings: DatabaseSettings = {
   baseDrinkPrice: 50,

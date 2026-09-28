@@ -12,7 +12,7 @@ import type { Item, Animal } from "../types";
 import { tabInfoByTab, type TabName } from "./types";
 import { getTestAuth } from "../api/test-auth";
 import { getItems } from "../api/items";
-import { generateCat } from "../config/generate-cat";
+import { generateCat } from "../config/cat";
 
 export default function PanelView() {
   const config = useCafeConfig();
