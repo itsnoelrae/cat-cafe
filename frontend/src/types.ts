@@ -46,22 +46,22 @@ export interface BaseAnimal extends Item {
   updatedAt?: Date;
 }
 
-export interface Cat extends BaseAnimal {
+export interface CatData extends BaseAnimal {
   furColor: FurColor;
   eyeColor: EyeColor;
   innerColor: InnerColor;
   personality: Personality;
 }
 
-export function isAnimal(item: Cat | BaseAnimal | Item) {
+export function isAnimal(item: CatData | BaseAnimal | Item) {
   return "broadcasterId" in item;
 }
 
-export function isCat(animal: BaseAnimal | Cat) {
+export function isCat(animal: BaseAnimal | CatData) {
   return "furColor" in animal;
 }
 
-export type NewCat = Omit<Cat, "name" | "price">;
+export type NewCat = Omit<CatData, "name" | "price">;
 
-export type MenuItem = Item | BaseAnimal | Cat;
-export type Animal = BaseAnimal | Cat;
+export type MenuItem = Item | BaseAnimal | CatData;
+export type Animal = BaseAnimal | CatData;

@@ -4,7 +4,7 @@ import type {
   TwitchAuth,
 } from "../../auth/types";
 import { writeConfig } from "../twitch-ext-config";
-import type { Animal, BaseAnimal, Cat } from "../types";
+import type { Animal, BaseAnimal, CatData } from "../types";
 import { request } from "./request";
 
 export function saveSettings(
@@ -65,7 +65,8 @@ function animalFromJson(animal: animalJson | catJson): Animal {
     broadcasterId: animal.broadcaster_id,
     userId: animal.user_id,
     species: animal.species,
-    updatedAt: animal.updated_at,
+    updatedAt: new Date(animal.updated_at),
+    type: "adopt",
   };
   return isCatJson(animal)
     ? ({
@@ -75,6 +76,6 @@ function animalFromJson(animal: animalJson | catJson): Animal {
         eyeColor: animal.eye_color,
         innerColor: animal.inner_color,
         personality: animal.personality,
-      } as Cat)
+      } as CatData)
     : (convertedAnimal as BaseAnimal);
 }

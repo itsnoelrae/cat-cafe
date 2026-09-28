@@ -6,7 +6,7 @@ import {
   PERSONALITIES,
   type NewCat,
 } from "./types";
-import type { Cat as CatData, EyeColor, FurColor, InnerColor } from "./types";
+import type { CatData, EyeColor, FurColor, InnerColor } from "./types";
 
 const images = import.meta.glob<string>("./assets/*.png", {
   eager: true,
