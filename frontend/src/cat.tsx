@@ -72,7 +72,7 @@ export default function Cat({ cat }: { cat: CatData }) {
     },
     { src: getSrc("body") },
     {
-      src: getSrc(`${cat.personality}-eyes`),
+      src: getSrc(`${cat.personality}-eyes-color`),
       color: EYE_COLORS[cat.eyeColor],
     },
     {
