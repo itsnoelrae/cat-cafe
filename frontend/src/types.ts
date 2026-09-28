@@ -36,7 +36,7 @@ export const INNER_COLORS = {
 };
 export type InnerColor = keyof typeof INNER_COLORS;
 
-export const PERSONALITIES = ["grumpy", "happy", "neutral"] as const;
+export const PERSONALITIES = ["grumpy", "sad", "neutral"] as const;
 type Personality = (typeof PERSONALITIES)[number];
 
 export interface BaseAnimal extends Item {
