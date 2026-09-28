@@ -142,7 +142,7 @@ export default function ConfigView() {
 
             <div className="flex gap-1">
               {cafeAnimals?.map((animal) => (
-                <div className="bg-white p-2" key={animal.id}>
+                <div className="bg-white p-2 w-18 h-30" key={animal.id}>
                   {animal.name} {isCat(animal) && <Cat cat={animal} />}
                 </div>
               ))}

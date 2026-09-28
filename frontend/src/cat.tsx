@@ -6,7 +6,7 @@ import {
   PERSONALITIES,
   type NewCat,
 } from "./types";
-import type { Cat as CatData } from "./types";
+import type { Cat as CatData, EyeColor, FurColor, InnerColor } from "./types";
 
 const images = import.meta.glob<string>("./assets/*.png", {
   eager: true,
@@ -15,9 +15,11 @@ const images = import.meta.glob<string>("./assets/*.png", {
 
 export function generateCat(broadcasterId: string): NewCat {
   const id = crypto.randomUUID();
-  const furColor = getRandomElement(FUR_COLORS);
-  const eyeColor = getRandomElement(EYE_COLORS);
-  const innerColor = getRandomElement(INNER_COLORS);
+  const furColor = getRandomElement(Object.keys(FUR_COLORS) as FurColor[]);
+  const eyeColor = getRandomElement(Object.keys(EYE_COLORS) as EyeColor[]);
+  const innerColor = getRandomElement(
+    Object.keys(INNER_COLORS) as InnerColor[],
+  );
   const personality = getRandomElement(PERSONALITIES);
 
   return {
@@ -34,7 +36,33 @@ export function generateCat(broadcasterId: string): NewCat {
   };
 }
 
+type Layer = { src: string; color?: string };
 export default function Cat({ cat }: { cat: CatData }) {
-  const src = images[`./assets/body-${cat.furColor}.png`] ?? "";
-  return <img src={src} />;
+  const layers: Layer[] = [
+    {
+      src: images[`./assets/body-color.png`] ?? "",
+      color: FUR_COLORS[cat.furColor],
+    },
+    { src: images["./assets/body.png"] ?? "" },
+  ];
+
+  return (
+    <div className="relative">
+      {layers.map(({ src, color }, idx) => {
+        if (!src) return null;
+        return color ? (
+          <div
+            key={idx}
+            className="absolute w-14 h-21"
+            style={{
+              backgroundColor: FUR_COLORS[cat.furColor],
+              mask: `url(${src}) center / contain no-repeat`,
+            }}
+          />
+        ) : (
+          <img key={idx} className="absolute" src={src} />
+        );
+      })}
+    </div>
+  );
 }
