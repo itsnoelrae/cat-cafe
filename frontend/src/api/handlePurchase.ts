@@ -1,6 +1,6 @@
-import type { MenuItem } from "../types";
+import type { Item } from "../types";
 
-export async function handlePurchase(item: MenuItem) {
+export async function handlePurchase(item: Item) {
   const TEST_TOKEN = "test_token"; // replace with real test token
   try {
     const res = await fetch("http://localhost:8080/api/bits-transaction", {

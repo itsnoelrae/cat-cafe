@@ -1,6 +1,6 @@
-import type { MenuItem } from "../types";
-import AnimalsView from "./animals-view";
-import CatView from "../cat-view";
+import { isAnimal, type MenuItem } from "../types";
+import AnimalsListsView from "./animals-view";
+import AnimalView from "../animal-view";
 import { tabInfoByTab } from "./types";
 import { MenuItemButton } from "./menu-item";
 import { useState } from "react";
@@ -15,16 +15,20 @@ export default function Menu({
   items: MenuItem[];
 }) {
   const [chosenItem, setChosenItem] = useState<MenuItem | undefined>(undefined);
+  const addPrices = {
+    drink: baseDrinkPrice,
+    toy: baseToyPrice,
+    adopt: 0,
+  };
   return (
     <div className="overflow-auto">
       <div className="border border-accent rounded-2xl flex flex-wrap p-3 gap-3 m-3 justify-center">
         {items.map((item, idx) => {
-          const addPrice = item.type == "drink" ? baseDrinkPrice : baseToyPrice;
           return (
             <MenuItemButton
               key={idx}
               item={item}
-              addPrice={item.name == "water" ? 0 : addPrice}
+              addPrice={item.name == "water" ? 0 : addPrices[item.type]}
               dialogOptions={{
                 isOpen: chosenItem === item,
                 size: "full",
@@ -33,13 +37,15 @@ export default function Menu({
               closeDialog={() => setChosenItem(undefined)}
               onClick={() => setChosenItem(item)}
             >
-              {item.type == "adopt" ? (
-                <CatView animal={item} />
+              {isAnimal(item) ? (
+                <AnimalView animal={item} />
               ) : (
-                <AnimalsView
+                <AnimalsListsView
                   item={{
                     ...item,
-                    price: item.price + (item.name == "water" ? 0 : addPrice),
+                    price:
+                      item.price +
+                      (item.name == "water" ? 0 : addPrices[item.type]),
                   }}
                 />
               )}

@@ -11,10 +11,10 @@ import type {
 } from "../../auth/types";
 import { useCafeConfig } from "../twitch-ext-config";
 import { getSettings, saveSettings } from "../api/settings";
-import { isCat, type Animal, type Cat, type MenuItem } from "../types";
+import { isCat, type Animal, type Item } from "../types";
 import { getTestAuth } from "../api/test-auth";
 import { getItems } from "../api/items";
-import { generateCat } from "./generate-cat";
+import Cat, { generateCat } from "../cat";
 
 const defaultSettings: DatabaseSettings = {
   baseDrinkPrice: 50,
@@ -28,14 +28,14 @@ export default function ConfigView() {
   // Usually it should be useState<ThemeName>, but then passing the setter
   // gets complicated for the Select component.
   const [cafeTheme, setCafeTheme] = useState(config.cafeTheme as string);
-  const [items, setItems] = useState<MenuItem[]>([]);
+  const [items, setItems] = useState<Item[]>([]);
   const [settings, setSettings] = useState<DatabaseSettings>(defaultSettings);
   const [drinkPrice, setDrinkPrice] = useState(settings.baseDrinkPrice);
   const [toyPrice, setToyPrice] = useState(settings.baseToyPrice);
   const [disabledItemIds, setDisabledItemIds] = useState<string[]>(
     settings.disabledItemIds,
   );
-  const [cafeAnimals, setAnimals] = useState<(Animal | Cat)[] | undefined>(
+  const [cafeAnimals, setAnimals] = useState<Animal[] | undefined>(
     settings.animals,
   );
   const [authData, setAuthData] = useState<TwitchAuth | null>(null);
@@ -79,7 +79,7 @@ export default function ConfigView() {
           const namedCat = {
             ...newCat,
             price: 0,
-            name: `Cat ${animals.length}`,
+            name: `Cat ${animals.length + 1}`,
           };
           animals.push(namedCat);
         }
@@ -142,8 +142,12 @@ export default function ConfigView() {
 
             <div className="flex gap-1">
               {cafeAnimals?.map((animal) => (
-                <div className="bg-white p-2" key={animal.id}>
-                  {animal.name} {isCat(animal) && animal.eyeColor}
+                <div
+                  className="bg-white p-2 w-18 h-30 rounded-md"
+                  key={animal.id}
+                >
+                  {animal.name}
+                  {isCat(animal) && <Cat cat={animal} variant="small" />}
                 </div>
               ))}
             </div>

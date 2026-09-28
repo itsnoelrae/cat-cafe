@@ -1,0 +1,111 @@
+import { getRandomElement } from "../utils";
+import {
+  EYE_COLORS,
+  FUR_COLORS,
+  INNER_COLORS,
+  PERSONALITIES,
+  type NewCat,
+} from "./types";
+import type { CatData, EyeColor, FurColor, InnerColor } from "./types";
+
+const images = import.meta.glob<string>("./assets/*.png", {
+  eager: true,
+  import: "default",
+});
+
+export function generateCat(broadcasterId: string): NewCat {
+  const id = crypto.randomUUID();
+  const furColor = getRandomElement(Object.keys(FUR_COLORS) as FurColor[]);
+  const eyeColor = getRandomElement(Object.keys(EYE_COLORS) as EyeColor[]);
+  const innerColor = getRandomElement(
+    Object.keys(INNER_COLORS) as InnerColor[],
+  );
+  const personality = getRandomElement(PERSONALITIES);
+
+  return {
+    id,
+    broadcasterId,
+    userId: undefined,
+    species: "cat",
+    type: "adopt",
+    furColor,
+    eyeColor,
+    innerColor,
+    personality,
+    updatedAt: new Date(),
+  };
+}
+
+type Layer = { src: string; color?: string };
+function getSrc(imgName: string) {
+  const DEFAULT_EARS_INNER = [
+    "grumpy-ears-inner",
+    "happy-ears-inner",
+    "neutral-ears-inner",
+  ];
+  if (DEFAULT_EARS_INNER.includes(imgName))
+    return images["./assets/default-ears-inner.png"] ?? "";
+  return images[`./assets/${imgName}.png`] ?? "";
+}
+
+export default function Cat({
+  cat,
+  variant,
+}: {
+  cat: CatData;
+  variant: "small" | "large";
+}) {
+  // Layer for cats look like this:
+  // ear color, ear inner color, ear outline, body color, nose,
+  // body outline, eye color, tail color, expression outline
+  const layers: Layer[] = [
+    {
+      src: getSrc(`${cat.personality}-ears-color`),
+      color: FUR_COLORS[cat.furColor],
+    },
+    {
+      src: getSrc(`${cat.personality}-ears-inner`),
+      color: INNER_COLORS[cat.innerColor],
+    },
+    { src: getSrc(`${cat.personality}-ears`) },
+    {
+      src: getSrc("body-color"),
+      color: FUR_COLORS[cat.furColor],
+    },
+    {
+      src: getSrc("nose"),
+      color: INNER_COLORS[cat.innerColor],
+    },
+    { src: getSrc("body") },
+    {
+      src: getSrc(`${cat.personality}-eyes-color`),
+      color: EYE_COLORS[cat.eyeColor],
+    },
+    {
+      src: getSrc(`${cat.personality}-tail`),
+      color: FUR_COLORS[cat.furColor],
+    },
+    { src: getSrc(`${cat.personality}`) },
+  ];
+
+  const sizeClasses = variant == "small" ? " w-14 h-21" : " w-40 h-60";
+  return (
+    <div className={"relative shrink-0" + sizeClasses}>
+      {layers.map(({ src, color }, idx) => {
+        if (!src) return null;
+        return color ? (
+          <div
+            key={idx}
+            className={"absolute " + sizeClasses}
+            style={{
+              backgroundColor: color ?? "black",
+              mask: `url(${src}) center / contain no-repeat`,
+            }}
+          />
+        ) : (
+          <img key={idx} className={"absolute" + sizeClasses} src={src} />
+        );
+      })}
+    </div>
+  );
+}

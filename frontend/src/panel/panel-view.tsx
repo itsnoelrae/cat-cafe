@@ -8,8 +8,8 @@ import { createRoot } from "react-dom/client";
 import { ThemeProvider, type ThemeName } from "../themes";
 import { useCafeConfig } from "../twitch-ext-config";
 import { getSettings } from "../api/settings";
-import type { MenuItem } from "../types";
-import { animals, tabInfoByTab, type TabName } from "./types";
+import type { Item, Animal } from "../types";
+import { tabInfoByTab, type TabName } from "./types";
 import { getTestAuth } from "../api/test-auth";
 import { getItems } from "../api/items";
 
@@ -19,7 +19,8 @@ export default function PanelView() {
   const [cafeTheme, setCafeTheme] = useState<ThemeName>(config.cafeName);
   const [drinkPrice, setDrinkPrice] = useState(50);
   const [toyPrice, setToyPrice] = useState(200);
-  const [items, setItems] = useState<MenuItem[]>([]);
+  const [items, setItems] = useState<Item[]>([]);
+  const [animals, setAnimals] = useState<Animal[]>([]);
   const [disabledItemIds, setDisabledItemIds] = useState<string[]>([]);
   const [currentTabName, setCurrentTab] = useState<TabName>("drink");
   const [authData, setAuthData] = useState<TwitchAuth | null>(null);
@@ -58,6 +59,7 @@ export default function PanelView() {
           setDisabledItemIds(settings.disabledItemIds);
           setDrinkPrice(settings.baseDrinkPrice);
           setToyPrice(settings.baseToyPrice);
+          setAnimals(settings.animals ?? []);
         }
       } catch (err) {
         console.error(err);
