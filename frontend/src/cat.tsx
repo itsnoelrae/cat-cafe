@@ -53,11 +53,11 @@ export default function Cat({
   variant,
 }: {
   cat: CatData;
-  variant: "small" | "medium" | "large";
+  variant: "small" | "large";
 }) {
   // Layer for cats look like this:
   // ear color, ear inner color, ear outline, body color, nose,
-  // body outline, eye color, expression outline, tail
+  // body outline, eye color, tail color, expression outline
   const layers: Layer[] = [
     {
       src: getSrc(`${cat.personality}-ears-color`),
@@ -87,14 +87,16 @@ export default function Cat({
     },
     { src: getSrc(`${cat.personality}`) },
   ];
+
+  const sizeClasses = variant == "small" ? " w-14 h-21" : " w-14 h-21";
   return (
-    <div className="relative">
+    <div className={"relative" + sizeClasses}>
       {layers.map(({ src, color }, idx) => {
         if (!src) return null;
         return color ? (
           <div
             key={idx}
-            className={"absolute " + (variant == "small" ? "w-14 h-21" : "")}
+            className={"absolute " + sizeClasses}
             style={{
               backgroundColor: color,
               mask: `url(${src}) center / contain no-repeat`,

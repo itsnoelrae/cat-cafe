@@ -1,7 +1,8 @@
-import type { MenuItem } from "../types";
+import { isCat, type MenuItem } from "../types";
 import type { DialogSize } from "./dialog";
 import { normalize } from "../../utils";
 import Dialog from "./dialog";
+import Cat from "../cat";
 
 export function MenuItemButton({
   item,
@@ -26,8 +27,15 @@ export function MenuItemButton({
         onClick={onClick}
       >
         <span className="flex items-center">{normalize(item.name)}</span>
-        <img src={item.img} alt={item.name} className="flex-1" />
-        {addPrice != undefined && <span>{item.price + addPrice}</span>}
+        {isCat(item) ? (
+          <Cat cat={item} variant="small" />
+        ) : (
+          <img src={item.img} alt={item.name} className="flex-1" />
+        )}
+
+        {addPrice != undefined && (
+          <span>{addPrice == 0 ? "FREE" : item.price + addPrice}</span>
+        )}
       </div>
       <Dialog
         isOpen={dialogOptions.isOpen}

@@ -79,7 +79,7 @@ export default function ConfigView() {
           const namedCat = {
             ...newCat,
             price: 0,
-            name: `Cat ${animals.length}`,
+            name: `Cat ${animals.length + 1}`,
           };
           animals.push(namedCat);
         }

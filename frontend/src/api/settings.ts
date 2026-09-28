@@ -76,6 +76,7 @@ function animalFromJson(animal: animalJson | catJson): Animal {
         eyeColor: animal.eye_color,
         innerColor: animal.inner_color,
         personality: animal.personality,
+        price: 0,
       } as CatData)
     : (convertedAnimal as BaseAnimal);
 }

@@ -57,8 +57,8 @@ export function isAnimal(item: CatData | BaseAnimal | Item) {
   return "broadcasterId" in item;
 }
 
-export function isCat(animal: BaseAnimal | CatData) {
-  return "furColor" in animal;
+export function isCat(item: MenuItem | BaseAnimal | CatData) {
+  return "furColor" in item;
 }
 
 export type NewCat = Omit<CatData, "name" | "price">;
