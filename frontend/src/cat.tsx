@@ -88,9 +88,9 @@ export default function Cat({
     { src: getSrc(`${cat.personality}`) },
   ];
 
-  const sizeClasses = variant == "small" ? " w-14 h-21" : " w-14 h-21";
+  const sizeClasses = variant == "small" ? " w-14 h-21" : " w-40 h-60";
   return (
-    <div className={"relative" + sizeClasses}>
+    <div className={"relative shrink-0" + sizeClasses}>
       {layers.map(({ src, color }, idx) => {
         if (!src) return null;
         return color ? (
@@ -98,12 +98,12 @@ export default function Cat({
             key={idx}
             className={"absolute " + sizeClasses}
             style={{
-              backgroundColor: color,
+              backgroundColor: color ?? "black",
               mask: `url(${src}) center / contain no-repeat`,
             }}
           />
         ) : (
-          <img key={idx} className="absolute" src={src} />
+          <img key={idx} className={"absolute" + sizeClasses} src={src} />
         );
       })}
     </div>
