@@ -48,7 +48,13 @@ function getSrc(imgName: string) {
   return images[`./assets/${imgName}.png`] ?? "";
 }
 
-export default function Cat({ cat }: { cat: CatData }) {
+export default function Cat({
+  cat,
+  variant,
+}: {
+  cat: CatData;
+  variant: "small" | "medium" | "large";
+}) {
   // Layer for cats look like this:
   // ear color, ear inner color, ear outline, body color, nose,
   // body outline, eye color, expression outline, tail
@@ -81,16 +87,14 @@ export default function Cat({ cat }: { cat: CatData }) {
     },
     { src: getSrc(`${cat.personality}`) },
   ];
-
   return (
     <div className="relative">
       {layers.map(({ src, color }, idx) => {
-        console.log(src);
         if (!src) return null;
         return color ? (
           <div
             key={idx}
-            className="absolute w-14 h-21"
+            className={"absolute " + (variant == "small" ? "w-14 h-21" : "")}
             style={{
               backgroundColor: color,
               mask: `url(${src}) center / contain no-repeat`,
