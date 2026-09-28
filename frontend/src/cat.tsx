@@ -1,11 +1,11 @@
-import { getRandomElement } from "../../utils";
+import { getRandomElement } from "../utils";
 import {
   EYE_COLORS,
   FUR_COLORS,
   INNER_COLORS,
   PERSONALITIES,
   type NewCat,
-} from "../types";
+} from "./types";
 
 export function generateCat(broadcasterId: string): NewCat {
   const id = crypto.randomUUID();
