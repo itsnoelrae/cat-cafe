@@ -63,24 +63,23 @@ export default function Cat({ cat }: { cat: CatData }) {
     },
     { src: getSrc(`${cat.personality}-ears`) },
     {
-      src: images["./assets/body-color.png"] ?? "",
+      src: getSrc("body-color"),
       color: FUR_COLORS[cat.furColor],
     },
     {
-      src: images["./assets/nose.png"] ?? "",
+      src: getSrc("nose"),
       color: INNER_COLORS[cat.innerColor],
     },
-    { src: images["./assets/body.png"] ?? "" },
-
+    { src: getSrc("body") },
     {
-      src: images[`./assets/${cat.personality}-eyes.png`] ?? "",
+      src: getSrc(`${cat.personality}-eyes`),
       color: EYE_COLORS[cat.eyeColor],
     },
-    { src: images[`./assets/${cat.personality}.png`] ?? "" },
     {
-      src: images[`./assets/${cat.personality}-tail.png`] ?? "",
+      src: getSrc(`${cat.personality}-tail`),
       color: FUR_COLORS[cat.furColor],
     },
+    { src: getSrc(`${cat.personality}`) },
   ];
 
   return (
