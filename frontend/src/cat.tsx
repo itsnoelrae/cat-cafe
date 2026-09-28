@@ -6,6 +6,12 @@ import {
   PERSONALITIES,
   type NewCat,
 } from "./types";
+import type { Cat as CatData } from "./types";
+
+const images = import.meta.glob<string>("./assets/*.png", {
+  eager: true,
+  import: "default",
+});
 
 export function generateCat(broadcasterId: string): NewCat {
   const id = crypto.randomUUID();
@@ -26,4 +32,9 @@ export function generateCat(broadcasterId: string): NewCat {
     personality,
     updatedAt: new Date(),
   };
+}
+
+export default function Cat({ cat }: { cat: CatData }) {
+  const src = images[`./assets/body-${cat.furColor}.png`] ?? "";
+  return <img src={src} />;
 }

@@ -14,7 +14,7 @@ import { getSettings, saveSettings } from "../api/settings";
 import { isCat, type Animal, type Item } from "../types";
 import { getTestAuth } from "../api/test-auth";
 import { getItems } from "../api/items";
-import { generateCat } from "./cat";
+import Cat, { generateCat } from "../cat";
 
 const defaultSettings: DatabaseSettings = {
   baseDrinkPrice: 50,
@@ -143,7 +143,7 @@ export default function ConfigView() {
             <div className="flex gap-1">
               {cafeAnimals?.map((animal) => (
                 <div className="bg-white p-2" key={animal.id}>
-                  {animal.name} {isCat(animal) && animal.eyeColor}
+                  {animal.name} {isCat(animal) && <Cat cat={animal} />}
                 </div>
               ))}
             </div>
