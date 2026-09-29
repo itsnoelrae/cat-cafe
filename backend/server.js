@@ -148,6 +148,7 @@ app.post("/api/save-config", verifyTwitchJWT, async (req, res) => {
     const animalsResponse = await supabase.from("placed-animals").upsert(
       animals.map((animal) => ({
         id: animal.id,
+        name: animal.name,
         broadcaster_id: req.twitchData.channel_id,
         species: animal.species,
         updated_at: animal.updatedAt,
@@ -159,7 +160,6 @@ app.post("/api/save-config", verifyTwitchJWT, async (req, res) => {
     const catsResponse = await supabase.from("cats").upsert(
       cats.map((cat) => ({
         id: cat.id,
-        name: cat.name,
         fur_color: cat.furColor,
         eye_color: cat.eyeColor,
         inner_color: cat.innerColor,
@@ -224,6 +224,34 @@ app.get("/api/get-cafe-animals", verifyTwitchJWT, async (req, res) => {
 
     const allAnimals = [...specialAnimals, ...cats];
     return success(res, allAnimals);
+  } catch (err) {
+    throwServerError(res, err);
+  }
+});
+
+app.post("/api/add-animal", verifyTwitchJWT, async (req, res) => {
+  try {
+    const { id, name, species, updatedAt } = req.body;
+    const animalsResponse = await supabase.from("placed-animals").upsert({
+      id,
+      name,
+      broadcaster_id: req.twitchData.channel_id,
+      species,
+      updated_at: updatedAt,
+    });
+    if (animalsResponse.error) return fail(res, animalsResponse.error);
+
+    if (species == "cat") {
+      const { furColor, eyeColor, innerColor, personality } = req.body;
+      const catResponse = await supabase.from("cats").upsert({
+        id: id,
+        fur_color: furColor,
+        eye_color: eyeColor,
+        inner_color: innerColor,
+        personality,
+      });
+      if (catResponse.error) return fail(res, catResponse.error);
+    }
   } catch (err) {
     throwServerError(res, err);
   }

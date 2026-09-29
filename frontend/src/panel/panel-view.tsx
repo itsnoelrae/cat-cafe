@@ -12,6 +12,7 @@ import type { Item, Animal } from "../types";
 import { tabInfoByTab, type TabName } from "./types";
 import { getTestAuth } from "../api/test-auth";
 import { getItems } from "../api/items";
+import { AuthContext } from "../authContext";
 
 export default function PanelView() {
   const config = useCafeConfig();
@@ -70,24 +71,27 @@ export default function PanelView() {
   if (!authData) return <div>Loading...</div>;
 
   return (
-    <ThemeProvider theme={cafeTheme}>
-      <div className="relative flex flex-col w-79.5 h-125 bg-background transform-gpu">
-        <div className="bg-primary p-2 flex flex-col text-background">
-          <span className="font-semibold text-2xl">{cafeName}</span>
-          <span>{tabInfoByTab[currentTabName]?.subtitle}</span>
+    <AuthContext value={authData}>
+      <ThemeProvider theme={cafeTheme}>
+        <div className="relative flex flex-col w-79.5 h-125 bg-background transform-gpu">
+          <div className="bg-primary p-2 flex flex-col text-background">
+            <span className="font-semibold text-2xl">{cafeName}</span>
+            <span>{tabInfoByTab[currentTabName]?.subtitle}</span>
+          </div>
+          <Tabs currentTab={currentTabName} setCurrentTab={setCurrentTab} />
+          <Menu
+            baseDrinkPrice={drinkPrice}
+            baseToyPrice={toyPrice}
+            items={items.filter(
+              (item) =>
+                !disabledItemIds.includes(item.id) &&
+                item.type == currentTabName,
+            )}
+            cafeAnimals={cafeAnimals}
+          />
         </div>
-        <Tabs currentTab={currentTabName} setCurrentTab={setCurrentTab} />
-        <Menu
-          baseDrinkPrice={drinkPrice}
-          baseToyPrice={toyPrice}
-          items={items.filter(
-            (item) =>
-              !disabledItemIds.includes(item.id) && item.type == currentTabName,
-          )}
-          cafeAnimals={cafeAnimals}
-        />
-      </div>
-    </ThemeProvider>
+      </ThemeProvider>
+    </AuthContext>
   );
 }
 

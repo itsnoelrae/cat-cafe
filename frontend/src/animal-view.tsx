@@ -1,13 +1,25 @@
 import Button from "../prime/button";
 import { isCat, type Animal } from "./types";
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { TextInput } from "../prime/input";
-import Cat from "./cat";
+import Cat, { generateCat } from "./cat";
+import { addAnimal, adoptAnimal } from "./api/animal";
+import { AuthContext } from "./authContext";
 
 export default function AnimalView({ animal }: { animal: Animal }) {
   const [name, setName] = useState(animal.name);
+  const authData = useContext(AuthContext);
 
-  const adopt = (animal: Animal) => {};
+  const adopt = async (animal: Animal) => {
+    if (!authData) return;
+    // await adoptAnimal(authData, animal);
+    const newCat = {
+      ...generateCat(authData.channelId),
+      price: 0,
+      name: `${animal.name}`,
+    };
+    await addAnimal(authData, newCat);
+  };
 
   return (
     <div className="flex flex-col gap-6 p-4">

@@ -50,3 +50,10 @@ export function adoptAnimal(authData: TwitchAuth, animal: Animal) {
     body: JSON.stringify(animal),
   });
 }
+
+export function addAnimal(authData: TwitchAuth, animal: Animal) {
+  request("api/add-animal", authData, {
+    method: "POST",
+    body: JSON.stringify(animal),
+  });
+}
