@@ -199,26 +199,27 @@ app.get("/api/get-disabled-items", verifyTwitchJWT, async (req, res) => {
   }
 });
 
-app.get("/api/get-cafe-animals", verifyTwitchJWT, async (req, res) => {
+app.get("/api/get-animals", verifyTwitchJWT, async (req, res) => {
   try {
-    const { data, error } = await supabase
+    const query = supabase
       .from("placed-animals")
       .select("*")
       .eq("broadcaster_id", req.twitchData.channel_id);
+    if (req.query.userId !== undefined) {
+      query.eq("user_id", req.query.userId);
+    } else query.is("user_id", null);
+    const { data, error } = await query;
     if (error) return fail(res, error);
 
-    const cafeAnimals = data.filter((row) => row.user_id == null);
-    const specialAnimals = cafeAnimals.filter(
-      (animal) => animal.species != "cat",
-    );
-    const catIds = cafeAnimals
+    const specialAnimals = data.filter((animal) => animal.species != "cat");
+    const catIds = data
       .filter((animal) => animal.species == "cat")
       .map((cat) => cat.id);
 
     const response = await supabase.from("cats").select("*").in("id", catIds);
     if (response.error) return fail(res, response.error);
     const cats = response.data.map((cat) => ({
-      ...cafeAnimals.find((animal) => animal.id == cat.id),
+      ...data.find((animal) => animal.id == cat.id),
       ...cat,
     }));
 
