@@ -20,7 +20,7 @@ export default function PanelView() {
   const [drinkPrice, setDrinkPrice] = useState(50);
   const [toyPrice, setToyPrice] = useState(200);
   const [items, setItems] = useState<Item[]>([]);
-  const [animals, setAnimals] = useState<Animal[]>([]);
+  const [cafeAnimals, setCafeAnimals] = useState<Animal[]>([]);
   const [disabledItemIds, setDisabledItemIds] = useState<string[]>([]);
   const [currentTabName, setCurrentTab] = useState<TabName>("drink");
   const [authData, setAuthData] = useState<TwitchAuth | null>(null);
@@ -45,7 +45,7 @@ export default function PanelView() {
     if (!authData) return;
     (async () => {
       const items =
-        currentTabName == "adopt" ? animals : await getItems(authData);
+        currentTabName == "adopt" ? cafeAnimals : await getItems(authData);
       setItems(items);
     })();
   }, [authData, currentTabName]);
@@ -59,7 +59,7 @@ export default function PanelView() {
           setDisabledItemIds(settings.disabledItemIds);
           setDrinkPrice(settings.baseDrinkPrice);
           setToyPrice(settings.baseToyPrice);
-          setAnimals(settings.animals ?? []);
+          setCafeAnimals(settings.animals ?? []);
         }
       } catch (err) {
         console.error(err);
@@ -71,7 +71,7 @@ export default function PanelView() {
 
   return (
     <ThemeProvider theme={cafeTheme}>
-      <div className="relative flex flex-col w-79.5 h-125 bg-background">
+      <div className="relative flex flex-col w-79.5 h-125 bg-background transform-gpu">
         <div className="bg-primary p-2 flex flex-col text-background">
           <span className="font-semibold text-2xl">{cafeName}</span>
           <span>{tabInfoByTab[currentTabName]?.subtitle}</span>
@@ -84,6 +84,7 @@ export default function PanelView() {
             (item) =>
               !disabledItemIds.includes(item.id) && item.type == currentTabName,
           )}
+          cafeAnimals={cafeAnimals}
         />
       </div>
     </ThemeProvider>

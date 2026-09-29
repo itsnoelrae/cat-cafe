@@ -1,5 +1,5 @@
-import { isAnimal, type MenuItem } from "../types";
-import AnimalsListsView from "./animals-view";
+import { isAnimal, type Animal, type MenuItem } from "../types";
+import AnimalListsView from "./animals-view";
 import AnimalView from "../animal-view";
 import { tabInfoByTab } from "./types";
 import { MenuItemButton } from "./menu-item";
@@ -9,10 +9,12 @@ export default function Menu({
   baseDrinkPrice,
   baseToyPrice,
   items,
+  cafeAnimals,
 }: {
   baseDrinkPrice: number;
   baseToyPrice: number;
   items: MenuItem[];
+  cafeAnimals: Animal[];
 }) {
   const [chosenItem, setChosenItem] = useState<MenuItem | undefined>(undefined);
   const addPrices = {
@@ -40,13 +42,14 @@ export default function Menu({
               {isAnimal(item) ? (
                 <AnimalView animal={item} />
               ) : (
-                <AnimalsListsView
+                <AnimalListsView
                   item={{
                     ...item,
                     price:
                       item.price +
                       (item.name == "water" ? 0 : addPrices[item.type]),
                   }}
+                  cafeAnimals={cafeAnimals}
                 />
               )}
             </MenuItemButton>

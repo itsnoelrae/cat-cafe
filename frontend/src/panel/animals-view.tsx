@@ -2,7 +2,6 @@ import { useState } from "react";
 import type { Animal, Item } from "../types";
 import Button from "../../prime/button";
 import { handlePurchase } from "../api/handlePurchase";
-import { animals } from "./types";
 import { MenuItemButton } from "./menu-item";
 
 const ownedAnimals: Animal[] = [
@@ -41,7 +40,7 @@ export function AnimalList({
             dialogOptions={{
               isOpen: selectedAnimal == animal,
               size: "small",
-              title: `Purchase for ${item.price} bits?`,
+              title: `Purchase ${item.name} for ${animal.name} with ${item.price} bits?`,
             }}
             onClick={() => onClickAnimal(animal)}
             closeDialog={() => onClickAnimal(undefined)}
@@ -64,7 +63,13 @@ export function AnimalList({
   );
 }
 
-export default function AnimalsListsView({ item }: { item: Item }) {
+export default function AnimalListsView({
+  item,
+  cafeAnimals,
+}: {
+  item: Item;
+  cafeAnimals: Animal[];
+}) {
   const [selectedAnimal, setSelectedAnimal] = useState<Animal | undefined>(
     undefined,
   );
@@ -80,7 +85,7 @@ export default function AnimalsListsView({ item }: { item: Item }) {
       <AnimalList
         item={item}
         title="Cafe Animals"
-        animals={animals}
+        animals={cafeAnimals}
         selectedAnimal={selectedAnimal}
         onClickAnimal={setSelectedAnimal}
       />
