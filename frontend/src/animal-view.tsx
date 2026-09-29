@@ -12,7 +12,7 @@ export default function AnimalView({ animal }: { animal: Animal }) {
 
   const adopt = async (animal: Animal) => {
     if (!authData) return;
-    // await adoptAnimal(authData, animal);
+    await adoptAnimal(authData, animal);
     const newCat = {
       ...generateCat(authData.channelId),
       price: 0,

@@ -207,7 +207,7 @@ app.get("/api/get-cafe-animals", verifyTwitchJWT, async (req, res) => {
       .eq("broadcaster_id", req.twitchData.channel_id);
     if (error) return fail(res, error);
 
-    const cafeAnimals = data.filter((row) => row.userId == null);
+    const cafeAnimals = data.filter((row) => row.user_id == null);
     const specialAnimals = cafeAnimals.filter(
       (animal) => animal.species != "cat",
     );
@@ -261,8 +261,9 @@ app.post("/api/adopt-animal", verifyTwitchJWT, async (req, res) => {
   try {
     const { data, error } = await supabase
       .from("placed-animals")
-      .update({ user_id: req.twitchData.userId })
-      .eq("id", req.query.catId);
+      .update({ user_id: req.twitchData.user_id })
+      .eq("id", req.body.id)
+      .select("*");
     if (error) return fail(res, response.error);
     return success(res, data);
   } catch (err) {
