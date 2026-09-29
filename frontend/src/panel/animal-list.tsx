@@ -16,7 +16,7 @@ const ownedAnimals: Animal[] = [
   },
 ];
 
-export function AnimalList({
+function AnimalList({
   item,
   title,
   animals,
