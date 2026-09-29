@@ -57,3 +57,11 @@ export function addAnimal(authData: TwitchAuth, animal: Animal) {
     body: JSON.stringify(animal),
   });
 }
+
+export async function getAnimals(authData: TwitchAuth) {
+  const animals = await request(
+    `api/get-animals?userId=${authData.userId}`,
+    authData,
+  );
+  return animals.map((animal: animalJson | catJson) => animalFromJson(animal));
+}

@@ -1,9 +1,11 @@
-import { useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import type { Animal, Item } from "../types";
 import Button from "../../prime/button";
 import { handlePurchase } from "../api/handlePurchase";
 import { MenuItemButton } from "./menu-item";
 import { EmptyCat } from "../cat";
+import { AuthContext } from "../authContext";
+import { getAnimals } from "../api/animal";
 
 function AnimalList({
   item,
@@ -74,12 +76,24 @@ export default function AnimalListsView({
   const [selectedAnimal, setSelectedAnimal] = useState<Animal | undefined>(
     undefined,
   );
+  const authData = useContext(AuthContext);
+  const [ownedAnimals, setOwnedAnimals] = useState<Animal[]>([]);
+
+  useEffect(() => {
+    if (!authData) return;
+    console.log("hi");
+    (async () => {
+      const animals = await getAnimals(authData);
+      setOwnedAnimals(animals);
+    })();
+  }, []);
+
   return (
     <div className="flex flex-wrap gap-2 items-start">
       <AnimalList
         item={item}
         title="Your Animals"
-        animals={[]}
+        animals={ownedAnimals}
         selectedAnimal={selectedAnimal}
         onClickAnimal={setSelectedAnimal}
       />
