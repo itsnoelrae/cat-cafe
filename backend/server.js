@@ -229,6 +229,19 @@ app.get("/api/get-cafe-animals", verifyTwitchJWT, async (req, res) => {
   }
 });
 
+app.post("/api/adopt-animal", verifyTwitchJWT, async (req, res) => {
+  try {
+    const { data, error } = await supabase
+      .from("placed-animals")
+      .update({ user_id: req.twitchData.userId })
+      .eq("id", req.query.catId);
+    if (error) return fail(res, response.error);
+    return success(res, data);
+  } catch (err) {
+    throwServerError(res, err);
+  }
+});
+
 // Bits Transaction Webhook
 app.post("/api/bits-transaction", verifyTwitchJWT, (req, res) => {
   const { sku, amount } = req.body;

@@ -1,4 +1,6 @@
+import type { TwitchAuth } from "../../auth/types";
 import type { Animal, BaseAnimal, CatData } from "../types";
+import { request } from "./request";
 
 export interface animalJson {
   id: string;
@@ -40,4 +42,11 @@ export function animalFromJson(animal: animalJson | catJson): Animal {
         personality: animal.personality,
       } as CatData)
     : (convertedAnimal as BaseAnimal);
+}
+
+export function adoptAnimal(authData: TwitchAuth, animal: Animal) {
+  request("api/adopt-animal", authData, {
+    method: "POST",
+    body: JSON.stringify(animal),
+  });
 }

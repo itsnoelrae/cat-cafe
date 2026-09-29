@@ -1,12 +1,14 @@
-import { handlePurchase } from "./api/handlePurchase";
 import Button from "../prime/button";
-import { isCat, type BaseAnimal } from "./types";
+import { isCat, type Animal } from "./types";
 import { useState } from "react";
 import { TextInput } from "../prime/input";
 import Cat from "./cat";
 
-export default function AnimalView({ animal }: { animal: BaseAnimal }) {
+export default function AnimalView({ animal }: { animal: Animal }) {
   const [name, setName] = useState(animal.name);
+
+  const adopt = (animal: Animal) => {};
+
   return (
     <div className="flex flex-col gap-6 p-4">
       <div className="flex gap-4 items-center">
@@ -31,7 +33,7 @@ export default function AnimalView({ animal }: { animal: BaseAnimal }) {
           </div>
         </div>
       </div>
-      <Button onClick={() => handlePurchase(animal)} variant="primary">
+      <Button onClick={() => adopt(animal)} variant="primary">
         Adopt
       </Button>
     </div>
