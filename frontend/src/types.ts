@@ -11,6 +11,13 @@ export interface Item {
   img?: string;
 }
 
+export interface BaseAnimal extends Item {
+  broadcasterId: string;
+  userId?: string;
+  species: Species;
+  updatedAt?: Date;
+}
+
 export const FUR_COLORS = {
   white: "#f7f3ee",
   gray: "#7a7872",
@@ -39,13 +46,6 @@ export type InnerColor = keyof typeof INNER_COLORS;
 export const PERSONALITIES = ["grumpy", "sad", "neutral"] as const;
 type Personality = (typeof PERSONALITIES)[number];
 
-export interface BaseAnimal extends Item {
-  broadcasterId: string;
-  userId?: string;
-  species: Species;
-  updatedAt?: Date;
-}
-
 export interface CatData extends BaseAnimal {
   furColor: FurColor;
   eyeColor: EyeColor;
@@ -53,15 +53,14 @@ export interface CatData extends BaseAnimal {
   personality: Personality;
 }
 
-export function isAnimal(item: CatData | BaseAnimal | Item) {
+export type NewCat = Omit<CatData, "name" | "price">;
+export type MenuItem = Item | BaseAnimal | CatData;
+export type Animal = BaseAnimal | CatData;
+
+export function isAnimal(item: Animal | Item) {
   return "broadcasterId" in item;
 }
 
 export function isCat(item: MenuItem | BaseAnimal | CatData) {
   return "furColor" in item;
 }
-
-export type NewCat = Omit<CatData, "name" | "price">;
-
-export type MenuItem = Item | BaseAnimal | CatData;
-export type Animal = BaseAnimal | CatData;

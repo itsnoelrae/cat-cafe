@@ -96,7 +96,7 @@ export default function Cat({
         return color ? (
           <div
             key={idx}
-            className={"absolute " + sizeClasses}
+            className={"absolute" + sizeClasses}
             style={{
               backgroundColor: color ?? "black",
               mask: `url(${src}) center / contain no-repeat`,
@@ -106,6 +106,15 @@ export default function Cat({
           <img key={idx} className={"absolute" + sizeClasses} src={src} />
         );
       })}
+    </div>
+  );
+}
+
+export function EmptyCat({ extraClasses }: { extraClasses?: string }) {
+  return (
+    <div className={"relative shrink-0 " + extraClasses}>
+      <img src={getSrc("body")} className={"absolute " + extraClasses} />
+      <img src={getSrc("happy-ears")} className={"absolute " + extraClasses} />
     </div>
   );
 }

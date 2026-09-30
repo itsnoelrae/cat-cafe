@@ -1,5 +1,5 @@
 import { isAnimal, type Animal, type MenuItem } from "../types";
-import AnimalListsView from "./animals-view";
+import AnimalListsView from "./animal-list";
 import AnimalView from "../animal-view";
 import { tabInfoByTab } from "./types";
 import { MenuItemButton } from "./menu-item";

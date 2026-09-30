@@ -12,6 +12,10 @@ import type { Item, Animal } from "../types";
 import { tabInfoByTab, type TabName } from "./types";
 import { getTestAuth } from "../api/test-auth";
 import { getItems } from "../api/items";
+import { AuthContext } from "../authContext";
+import { supabase } from "../lib/supabase-client";
+import type { RealtimePostgresChangesPayload } from "@supabase/supabase-js";
+import { getAnimal, type animalJson } from "../api/animal";
 
 export default function PanelView() {
   const config = useCafeConfig();
@@ -48,7 +52,44 @@ export default function PanelView() {
         currentTabName == "adopt" ? cafeAnimals : await getItems(authData);
       setItems(items);
     })();
-  }, [authData, currentTabName]);
+  }, [authData, currentTabName, cafeAnimals]);
+
+  useEffect(() => {
+    const channel = supabase
+      .channel("placed-animals-changes")
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "placed-animals",
+          filter: `broadcaster_id=eq.${authData?.channelId}`,
+        },
+        (payload: RealtimePostgresChangesPayload<animalJson>) => {
+          if (!authData) return;
+          if (payload.eventType === "DELETE") return;
+          (async () => {
+            let animal;
+            try {
+              animal = await getAnimal(authData, payload.new.id);
+            } catch {
+              await new Promise((r) => setTimeout(r, 300));
+              animal = await getAnimal(authData, payload.new.id);
+            }
+            setCafeAnimals((prev) =>
+              [...prev.filter((a) => a.id !== animal.id), animal].filter(
+                (a) => a.userId === null,
+              ),
+            );
+          })();
+        },
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [authData?.channelId]);
 
   useEffect(() => {
     if (!authData) return;
@@ -70,24 +111,27 @@ export default function PanelView() {
   if (!authData) return <div>Loading...</div>;
 
   return (
-    <ThemeProvider theme={cafeTheme}>
-      <div className="relative flex flex-col w-79.5 h-125 bg-background transform-gpu">
-        <div className="bg-primary p-2 flex flex-col text-background">
-          <span className="font-semibold text-2xl">{cafeName}</span>
-          <span>{tabInfoByTab[currentTabName]?.subtitle}</span>
+    <AuthContext value={authData}>
+      <ThemeProvider theme={cafeTheme}>
+        <div className="relative flex flex-col w-79.5 h-125 bg-background transform-gpu">
+          <div className="bg-primary p-2 flex flex-col text-background">
+            <span className="font-semibold text-2xl">{cafeName}</span>
+            <span>{tabInfoByTab[currentTabName]?.subtitle}</span>
+          </div>
+          <Tabs currentTab={currentTabName} setCurrentTab={setCurrentTab} />
+          <Menu
+            baseDrinkPrice={drinkPrice}
+            baseToyPrice={toyPrice}
+            items={items.filter(
+              (item) =>
+                !disabledItemIds.includes(item.id) &&
+                item.type == currentTabName,
+            )}
+            cafeAnimals={cafeAnimals}
+          />
         </div>
-        <Tabs currentTab={currentTabName} setCurrentTab={setCurrentTab} />
-        <Menu
-          baseDrinkPrice={drinkPrice}
-          baseToyPrice={toyPrice}
-          items={items.filter(
-            (item) =>
-              !disabledItemIds.includes(item.id) && item.type == currentTabName,
-          )}
-          cafeAnimals={cafeAnimals}
-        />
-      </div>
-    </ThemeProvider>
+      </ThemeProvider>
+    </AuthContext>
   );
 }
 

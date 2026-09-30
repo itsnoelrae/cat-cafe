@@ -148,6 +148,7 @@ app.post("/api/save-config", verifyTwitchJWT, async (req, res) => {
     const animalsResponse = await supabase.from("placed-animals").upsert(
       animals.map((animal) => ({
         id: animal.id,
+        name: animal.name,
         broadcaster_id: req.twitchData.channel_id,
         species: animal.species,
         updated_at: animal.updatedAt,
@@ -159,7 +160,6 @@ app.post("/api/save-config", verifyTwitchJWT, async (req, res) => {
     const catsResponse = await supabase.from("cats").upsert(
       cats.map((cat) => ({
         id: cat.id,
-        name: cat.name,
         fur_color: cat.furColor,
         eye_color: cat.eyeColor,
         inner_color: cat.innerColor,
@@ -199,31 +199,100 @@ app.get("/api/get-disabled-items", verifyTwitchJWT, async (req, res) => {
   }
 });
 
-app.get("/api/get-cafe-animals", verifyTwitchJWT, async (req, res) => {
+app.get("/api/get-animals", verifyTwitchJWT, async (req, res) => {
   try {
-    const { data, error } = await supabase
+    const query = supabase
       .from("placed-animals")
       .select("*")
       .eq("broadcaster_id", req.twitchData.channel_id);
+    if (req.query.userId !== undefined) {
+      query.eq("user_id", req.query.userId);
+    } else query.is("user_id", null);
+    const { data, error } = await query;
     if (error) return fail(res, error);
 
-    const cafeAnimals = data.filter((row) => row.userId == null);
-    const specialAnimals = cafeAnimals.filter(
-      (animal) => animal.species != "cat",
-    );
-    const catIds = cafeAnimals
+    const specialAnimals = data.filter((animal) => animal.species != "cat");
+    const catIds = data
       .filter((animal) => animal.species == "cat")
       .map((cat) => cat.id);
 
     const response = await supabase.from("cats").select("*").in("id", catIds);
     if (response.error) return fail(res, response.error);
     const cats = response.data.map((cat) => ({
-      ...cafeAnimals.find((animal) => animal.id == cat.id),
+      ...data.find((animal) => animal.id == cat.id),
       ...cat,
     }));
 
     const allAnimals = [...specialAnimals, ...cats];
     return success(res, allAnimals);
+  } catch (err) {
+    throwServerError(res, err);
+  }
+});
+
+app.get("/api/get-animal", verifyTwitchJWT, async (req, res) => {
+  try {
+    const { data, error } = await supabase
+      .from("placed-animals")
+      .select("*")
+      .eq("id", req.query.id)
+      .single();
+    if (error) return fail(res, error);
+
+    if (data.species == "cat") {
+      const catResponse = await supabase
+        .from("cats")
+        .select("*")
+        .eq("id", data.id)
+        .single();
+      if (catResponse.error) return fail(res, catResponse.error);
+
+      const cat = { ...data, ...catResponse.data };
+      return success(res, cat);
+    }
+    return success(res, data);
+  } catch (err) {
+    throwServerError(res, err);
+  }
+});
+
+app.post("/api/add-animal", verifyTwitchJWT, async (req, res) => {
+  try {
+    const { id, name, species, updatedAt } = req.body;
+    const animalsResponse = await supabase.from("placed-animals").upsert({
+      id,
+      name,
+      broadcaster_id: req.twitchData.channel_id,
+      species,
+      updated_at: updatedAt,
+    });
+    if (animalsResponse.error) return fail(res, animalsResponse.error);
+
+    if (species == "cat") {
+      const { furColor, eyeColor, innerColor, personality } = req.body;
+      const catResponse = await supabase.from("cats").upsert({
+        id: id,
+        fur_color: furColor,
+        eye_color: eyeColor,
+        inner_color: innerColor,
+        personality,
+      });
+      if (catResponse.error) return fail(res, catResponse.error);
+    }
+  } catch (err) {
+    throwServerError(res, err);
+  }
+});
+
+app.post("/api/adopt-animal", verifyTwitchJWT, async (req, res) => {
+  try {
+    const { data, error } = await supabase
+      .from("placed-animals")
+      .update({ user_id: req.twitchData.opaque_user_id, name: req.body.name })
+      .eq("id", req.body.id)
+      .select("*");
+    if (error) return fail(res, response.error);
+    return success(res, data);
   } catch (err) {
     throwServerError(res, err);
   }
