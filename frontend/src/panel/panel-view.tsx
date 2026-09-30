@@ -15,7 +15,7 @@ import { getItems } from "../api/items";
 import { AuthContext } from "../authContext";
 import { supabase } from "../lib/supabase-client";
 import type { RealtimePostgresChangesPayload } from "@supabase/supabase-js";
-import { animalFromJson, getAnimal, type animalJson } from "../api/animal";
+import { getAnimal, type animalJson } from "../api/animal";
 
 export default function PanelView() {
   const config = useCafeConfig();
@@ -69,7 +69,13 @@ export default function PanelView() {
           if (!authData) return;
           if (payload.eventType === "DELETE") return;
           (async () => {
-            const animal = await getAnimal(authData, payload.new.id);
+            let animal;
+            try {
+              animal = await getAnimal(authData, payload.new.id);
+            } catch {
+              await new Promise((r) => setTimeout(r, 300));
+              animal = await getAnimal(authData, payload.new.id);
+            }
             setCafeAnimals((prev) =>
               [...prev.filter((a) => a.id !== animal.id), animal].filter(
                 (a) => a.userId === null,

@@ -27,10 +27,10 @@ function AnimalList({
         <div className="m-3 p-3 border border-secondary bg-accent flex gap-2 items-center">
           <EmptyCat extraClasses="w-14 h-21" />
           <div className="flex flex-col">
-            <span>You haven't adopted any animals yet.</span>
-            <span className="text-primary text-sm">
-              Adopt your first cat for free!
+            <span className="text-background">
+              You haven't adopted any animals yet.
             </span>
+            <span>Adopt your first cat for free!</span>
           </div>
         </div>
       ) : (
@@ -82,6 +82,7 @@ export default function AnimalListsView({
   useEffect(() => {
     if (!authData) return;
     (async () => {
+      console.log(authData.userId);
       const animals = await getAnimals(authData);
       setOwnedAnimals(animals);
     })();

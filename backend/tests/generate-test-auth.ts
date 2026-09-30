@@ -1,7 +1,7 @@
 import jwt from "jsonwebtoken";
 
 const TEST_BROADCASTER_ID = "12345678";
-const TEST_USER_ID = "87654321";
+const TEST_USER_ID = "U87654321";
 
 export function generateTestAuth(role: "viewer" | "broadcaster") {
   const secretStr = process.env.TWITCH_EXTENSION_SECRET;

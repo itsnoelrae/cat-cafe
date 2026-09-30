@@ -288,7 +288,7 @@ app.post("/api/adopt-animal", verifyTwitchJWT, async (req, res) => {
   try {
     const { data, error } = await supabase
       .from("placed-animals")
-      .update({ user_id: req.twitchData.user_id, name: req.body.name })
+      .update({ user_id: req.twitchData.opaque_user_id, name: req.body.name })
       .eq("id", req.body.id)
       .select("*");
     if (error) return fail(res, response.error);
