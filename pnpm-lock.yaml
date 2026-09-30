@@ -51,6 +51,9 @@ importers:
 
   frontend:
     dependencies:
+      '@supabase/supabase-js':
+        specifier: ^2.116.0
+        version: 2.116.0
       react:
         specifier: ^19.2.8
         version: 19.2.8

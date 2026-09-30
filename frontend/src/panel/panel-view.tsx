@@ -13,6 +13,8 @@ import { tabInfoByTab, type TabName } from "./types";
 import { getTestAuth } from "../api/test-auth";
 import { getItems } from "../api/items";
 import { AuthContext } from "../authContext";
+import { supabase } from "../lib/supabase-client";
+import type { RealtimePostgresChangesPayload } from "@supabase/supabase-js";
 
 export default function PanelView() {
   const config = useCafeConfig();
@@ -50,6 +52,31 @@ export default function PanelView() {
       setItems(items);
     })();
   }, [authData, currentTabName]);
+
+  useEffect(() => {
+    const channel = supabase
+      .channel("placed-animals-changes")
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "placed-animals",
+          filter: `broadcaster_id=eq.${authData?.channelId}`,
+        },
+        (payload: RealtimePostgresChangesPayload<Animal>) => {
+          if (payload.eventType === "DELETE") return;
+          setCafeAnimals((prev) =>
+            [...prev, payload.new].filter((a) => a.userId === null),
+          );
+        },
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [authData?.channelId]);
 
   useEffect(() => {
     if (!authData) return;

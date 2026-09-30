@@ -81,7 +81,6 @@ export default function AnimalListsView({
 
   useEffect(() => {
     if (!authData) return;
-    console.log("hi");
     (async () => {
       const animals = await getAnimals(authData);
       setOwnedAnimals(animals);

@@ -23,6 +23,6 @@ dist-ssr
 *.sln
 *.sw?
 
-# Backend secrets
+# Secrets
 .env
 backend/*.pem
