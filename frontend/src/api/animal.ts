@@ -65,3 +65,8 @@ export async function getAnimals(authData: TwitchAuth) {
   );
   return animals.map((animal: animalJson | catJson) => animalFromJson(animal));
 }
+
+export async function getAnimal(authData: TwitchAuth, id: string) {
+  const cat = await request(`api/get-animal?id=${id}`, authData);
+  return animalFromJson(cat);
+}

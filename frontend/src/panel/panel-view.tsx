@@ -15,6 +15,7 @@ import { getItems } from "../api/items";
 import { AuthContext } from "../authContext";
 import { supabase } from "../lib/supabase-client";
 import type { RealtimePostgresChangesPayload } from "@supabase/supabase-js";
+import { animalFromJson, getAnimal, type animalJson } from "../api/animal";
 
 export default function PanelView() {
   const config = useCafeConfig();
@@ -51,7 +52,7 @@ export default function PanelView() {
         currentTabName == "adopt" ? cafeAnimals : await getItems(authData);
       setItems(items);
     })();
-  }, [authData, currentTabName]);
+  }, [authData, currentTabName, cafeAnimals]);
 
   useEffect(() => {
     const channel = supabase
@@ -64,11 +65,17 @@ export default function PanelView() {
           table: "placed-animals",
           filter: `broadcaster_id=eq.${authData?.channelId}`,
         },
-        (payload: RealtimePostgresChangesPayload<Animal>) => {
+        (payload: RealtimePostgresChangesPayload<animalJson>) => {
+          if (!authData) return;
           if (payload.eventType === "DELETE") return;
-          setCafeAnimals((prev) =>
-            [...prev, payload.new].filter((a) => a.userId === null),
-          );
+          (async () => {
+            const animal = await getAnimal(authData, payload.new.id);
+            setCafeAnimals((prev) =>
+              [...prev.filter((a) => a.id !== animal.id), animal].filter(
+                (a) => a.userId === null,
+              ),
+            );
+          })();
         },
       )
       .subscribe();

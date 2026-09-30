@@ -230,6 +230,32 @@ app.get("/api/get-animals", verifyTwitchJWT, async (req, res) => {
   }
 });
 
+app.get("/api/get-animal", verifyTwitchJWT, async (req, res) => {
+  try {
+    const { data, error } = await supabase
+      .from("placed-animals")
+      .select("*")
+      .eq("id", req.query.id)
+      .single();
+    if (error) return fail(res, error);
+
+    if (data.species == "cat") {
+      const catResponse = await supabase
+        .from("cats")
+        .select("*")
+        .eq("id", data.id)
+        .single();
+      if (catResponse.error) return fail(res, catResponse.error);
+
+      const cat = { ...data, ...catResponse.data };
+      return success(res, cat);
+    }
+    return success(res, data);
+  } catch (err) {
+    throwServerError(res, err);
+  }
+});
+
 app.post("/api/add-animal", verifyTwitchJWT, async (req, res) => {
   try {
     const { id, name, species, updatedAt } = req.body;
