@@ -15,6 +15,7 @@ import { isCat, type Animal, type Item } from "../types";
 import { getTestAuth } from "../api/test-auth";
 import { getItems } from "../api/items";
 import Cat, { generateCat } from "../cat";
+import { toast } from "sonner";
 
 const defaultSettings: DatabaseSettings = {
   baseDrinkPrice: 50,
@@ -98,6 +99,7 @@ export default function ConfigView() {
     setDrinkPrice(settings.baseDrinkPrice);
     setToyPrice(settings.baseToyPrice);
     setDisabledItemIds(settings.disabledItemIds);
+    toast.info("Settings reset to last save");
   };
 
   const draftSettings: BroadcasterSettings = {

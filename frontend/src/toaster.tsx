@@ -15,6 +15,7 @@ export default function CustomToaster() {
           content: "flex-1",
           error: "[&_[data-icon]]:text-red-500",
           success: "[&_[data-icon]]:text-green-500",
+          info: "[&_[data-icon]]:text-blue-500",
         },
       }}
     />
