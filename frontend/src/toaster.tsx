@@ -6,7 +6,6 @@ export default function CustomToaster() {
       position="top-center"
       toastOptions={{
         unstyled: true,
-        duration: 3000000,
         classNames: {
           toast:
             "flex px-6 py-3 gap-2 items-center justify-center w-70 bg-white rounded-2xl border border-accent text-text shadow-lg",
