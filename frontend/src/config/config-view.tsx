@@ -181,15 +181,15 @@ export default function ConfigView() {
           </div>
         </div>
         <div className="flex gap-2">
+          <Button variant="secondary" onClick={reset}>
+            Reset
+          </Button>
           <Button
             variant="primary"
             disabled={!loaded}
             onClick={() => saveSettings(authData, draftSettings)}
           >
             Save
-          </Button>
-          <Button variant="secondary" onClick={reset}>
-            Reset
           </Button>
         </div>
       </div>
