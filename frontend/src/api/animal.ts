@@ -1,3 +1,4 @@
+import { toast } from "sonner";
 import type { TwitchAuth } from "../../auth/types";
 import type { Animal, BaseAnimal, CatData } from "../types";
 import { request } from "./request";
@@ -44,11 +45,21 @@ export function animalFromJson(animal: animalJson | catJson): Animal {
     : (convertedAnimal as BaseAnimal);
 }
 
-export function adoptAnimal(authData: TwitchAuth, animal: Animal) {
-  request("api/adopt-animal", authData, {
-    method: "POST",
-    body: JSON.stringify(animal),
-  });
+export async function adoptAnimal(authData: TwitchAuth, animal: Animal) {
+  const id = toast.loading("Submitting adoption papers...");
+  try {
+    await request("api/adopt-animal", authData, {
+      method: "POST",
+      body: JSON.stringify(animal),
+    });
+    toast.success("Approved!", { id, description: "Congratulations!" });
+  } catch (err) {
+    const error = err as Error;
+    toast.error("Adoption denied", {
+      id,
+      description: error.message,
+    });
+  }
 }
 
 export function addAnimal(authData: TwitchAuth, animal: Animal) {
