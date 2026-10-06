@@ -107,7 +107,7 @@ export function CheckInput({
         onChange={(event) => onChange(event.target.valueAsNumber)}
         className="bg-white border border-accent px-2 py-1 rounded-md accent-accent"
       />
-      <label htmlFor={name} className={checked ? "" : "text-secondary"}>
+      <label htmlFor={name} className={checked ? "" : "text-primary"}>
         {normalize(name)}
       </label>
     </div>

@@ -1,3 +1,5 @@
+import CustomToaster from "./toaster";
+
 interface ThemeColors {
   // the primary color for accentuation
   primary: string;
@@ -13,8 +15,8 @@ interface ThemeColors {
 
 export const THEMES: Record<string, ThemeColors> = {
   winter: {
-    primary: "#607496",
-    secondary: "#98b5d9",
+    primary: "#7185a8",
+    secondary: "#bdd4f2",
     background: "#ebeff5",
     accent: "#c2b5dc",
     text: "#515d71",
@@ -27,8 +29,8 @@ export const THEMES: Record<string, ThemeColors> = {
     text: "#8a0d6d",
   },
   summer: {
-    primary: "#b99057",
-    secondary: "#e1cb8a",
+    primary: "#de9149",
+    secondary: "#dbb67b",
     background: "#fff5c4",
     accent: "#d46363",
     text: "#a66b4e",
@@ -41,7 +43,7 @@ export const THEMES: Record<string, ThemeColors> = {
     text: "#8e6250",
   },
   monochrome: {
-    primary: "#686a6e",
+    primary: "#74767a",
     secondary: "#d5d5d5",
     background: "#f5f6f8",
     accent: "#a8abb1",
@@ -74,6 +76,7 @@ export function ThemeProvider({
       }
     >
       {children}
+      <CustomToaster />
     </div>
   );
 }

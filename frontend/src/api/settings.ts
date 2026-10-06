@@ -1,3 +1,4 @@
+import { toast } from "sonner";
 import type {
   BroadcasterSettings,
   DatabaseSettings,
@@ -7,18 +8,30 @@ import { writeConfig } from "../twitch-ext-config";
 import { animalFromJson, type animalJson, type catJson } from "./animal";
 import { request } from "./request";
 
-export function saveSettings(
+export async function saveSettings(
   authData: TwitchAuth,
   settings: BroadcasterSettings,
 ) {
-  request("api/save-config", authData, {
-    method: "POST",
-    body: JSON.stringify(settings),
-  });
-  writeConfig({
-    cafeName: settings.cafeName,
-    cafeTheme: settings.cafeTheme,
-  });
+  const id = toast.loading("Saving your cafe settings...");
+
+  try {
+    await request("api/save-config", authData, {
+      method: "POST",
+      body: JSON.stringify(settings),
+    });
+    writeConfig({
+      cafeName: settings.cafeName,
+      cafeTheme: settings.cafeTheme,
+    });
+
+    toast.success("Settings saved!", { id });
+  } catch (err) {
+    const error = err as Error;
+    toast.error("Settings could not be saved", {
+      id,
+      description: error.message,
+    });
+  }
 }
 
 export async function getSettings(
