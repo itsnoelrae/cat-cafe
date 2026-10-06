@@ -16,7 +16,7 @@ interface ThemeColors {
 export const THEMES: Record<string, ThemeColors> = {
   winter: {
     primary: "#607496",
-    secondary: "#98b5d9",
+    secondary: "#bdd4f2",
     background: "#ebeff5",
     accent: "#c2b5dc",
     text: "#515d71",
@@ -29,8 +29,8 @@ export const THEMES: Record<string, ThemeColors> = {
     text: "#8a0d6d",
   },
   summer: {
-    primary: "#b99057",
-    secondary: "#e1cb8a",
+    primary: "#de9149",
+    secondary: "#f0d59c",
     background: "#fff5c4",
     accent: "#d46363",
     text: "#a66b4e",
