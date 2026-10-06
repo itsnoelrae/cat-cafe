@@ -1,3 +1,5 @@
+import CustomToaster from "./toaster";
+
 interface ThemeColors {
   // the primary color for accentuation
   primary: string;
@@ -74,6 +76,7 @@ export function ThemeProvider({
       }
     >
       {children}
+      <CustomToaster />
     </div>
   );
 }
