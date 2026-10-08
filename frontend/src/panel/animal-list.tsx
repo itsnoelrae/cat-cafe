@@ -1,11 +1,12 @@
 import { useContext, useEffect, useState } from "react";
 import type { Animal, Item } from "../../../types";
 import Button from "../../prime/button";
-import { handlePurchase } from "../api/handlePurchase";
+import { handlePurchase } from "../api/purchase";
 import { MenuItemButton } from "./menu-item";
 import { EmptyCat } from "../cat";
 import { AuthContext } from "../authContext";
 import { getAnimals } from "../api/animal";
+import type { TwitchAuth } from "../../auth/types";
 
 function AnimalList({
   item,
@@ -20,6 +21,17 @@ function AnimalList({
   selectedAnimal: Animal | undefined;
   onClickAnimal: (animal: Animal | undefined) => void;
 }) {
+  const authData = useContext(AuthContext);
+  const onPurchase = (
+    authData: TwitchAuth | null,
+    item: Item,
+    animalId: string,
+  ) => {
+    if (!authData) return;
+    handlePurchase(authData, item, animalId);
+    onClickAnimal(undefined);
+  };
+
   return (
     <div className="flex flex-col gap-2 w-full">
       <span className="bg-secondary">{title}</span>
@@ -54,7 +66,10 @@ function AnimalList({
                 >
                   Cancel
                 </Button>
-                <Button onClick={() => handlePurchase(item)} variant="primary">
+                <Button
+                  onClick={() => onPurchase(authData, item, animal.id)}
+                  variant="primary"
+                >
                   Purchase
                 </Button>
               </div>
@@ -82,7 +97,6 @@ export default function AnimalListsView({
   useEffect(() => {
     if (!authData) return;
     (async () => {
-      console.log(authData.userId);
       const animals = await getAnimals(authData);
       setOwnedAnimals(animals);
     })();

@@ -117,8 +117,7 @@ app.get("/api/get-config", verifyTwitchJWT, async (req, res) => {
     if (error) return fail(res, error);
     return res.status(200).json({ success: true, data: data[0] ?? null });
   } catch (err) {
-    const error = err as Error;
-    throwServerError(res, error);
+    throwServerError(res, err);
   }
 });
 
@@ -201,8 +200,7 @@ app.post("/api/save-config", verifyTwitchJWT, async (req, res) => {
 
     return success(res, data);
   } catch (err) {
-    const error = err as Error;
-    throwServerError(res, error);
+    throwServerError(res, err);
   }
 });
 
@@ -327,6 +325,7 @@ app.post("/api/adopt-animal", verifyTwitchJWT, async (req, res) => {
       .update({
         user_id: twitchData.opaque_user_id ?? twitchData.user_id,
         name: req.body.name,
+        updated_at: new Date(),
       })
       .eq("id", req.body.id)
       .select("*");
@@ -337,18 +336,35 @@ app.post("/api/adopt-animal", verifyTwitchJWT, async (req, res) => {
   }
 });
 
-// Bits Transaction Webhook
-app.post("/api/bits-transaction", verifyTwitchJWT, (req, res) => {
+app.post("/api/bits-transaction", verifyTwitchJWT, async (req, res) => {
   const { twitchData } = req as VerifiedRequest;
-  const { sku, amount } = req.body;
-  const broadcasterId = twitchData.channel_id; // from verified token
+  const { channel_id, user_id } = twitchData;
+  const { id, animal_id, item_id, sku, amount, createdAt } = req.body;
+
+  try {
+    const { data, error } = await supabase
+      .from("transactions")
+      .insert({
+        id,
+        broadcaster_id: channel_id,
+        user_id: twitchData.opaque_user_id ?? twitchData.user_id,
+        animal_id: animal_id,
+        item_id,
+        amount,
+        created_at: createdAt,
+      })
+      .select("*");
+    if (error) return fail(res, error);
+    return success(res, data);
+  } catch (err) {
+    throwServerError(res, err);
+  }
 
   console.log(
-    `Verified Bits Transaction! Broadcaster: ${broadcasterId}, SKU: ${sku}, Amount: ${amount}`,
+    `Verified Bits Transaction! Broadcaster: ${channel_id}, SKU: ${sku}, Amount: ${amount}, User: ${user_id}`,
   );
 
-  // Broadcast to the streamer's OBS
-  io.to(broadcasterId).emit("fire-visual", {
+  io.to(channel_id).emit("fire-visual", {
     sku: sku,
     amount: amount,
     timestamp: Date.now(),
