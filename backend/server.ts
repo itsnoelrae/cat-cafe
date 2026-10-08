@@ -325,6 +325,7 @@ app.post("/api/adopt-animal", verifyTwitchJWT, async (req, res) => {
       .update({
         user_id: twitchData.opaque_user_id ?? twitchData.user_id,
         name: req.body.name,
+        updated_at: new Date(),
       })
       .eq("id", req.body.id)
       .select("*");
@@ -335,7 +336,6 @@ app.post("/api/adopt-animal", verifyTwitchJWT, async (req, res) => {
   }
 });
 
-// Bits Transaction Webhook
 app.post("/api/bits-transaction", verifyTwitchJWT, async (req, res) => {
   const { twitchData } = req as VerifiedRequest;
   const { channel_id, user_id } = twitchData;
