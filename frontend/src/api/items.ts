@@ -1,5 +1,5 @@
 import type { TwitchAuth } from "../../auth/types";
-import type { Item } from "../types";
+import type { Item } from "../../../types";
 import { request } from "./request";
 
 export async function getItems(authData: TwitchAuth) {

@@ -22,5 +22,5 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src", "prime", "src/types.ts"]
+  "include": ["src", "prime", "../types.ts"]
 }

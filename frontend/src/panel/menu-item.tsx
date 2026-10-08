@@ -1,4 +1,4 @@
-import { isCat, type MenuItem } from "../types";
+import { isCat, type MenuItem } from "../../../types";
 import type { DialogSize } from "./dialog";
 import { normalize } from "../../utils";
 import Dialog from "./dialog";

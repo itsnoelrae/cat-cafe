@@ -1,4 +1,4 @@
-import type { TabName } from "./panel/types";
+import type { TabName } from "./frontend/src/panel/types";
 
 const SPECIES = ["cat"] as const;
 type Species = (typeof SPECIES)[number];
