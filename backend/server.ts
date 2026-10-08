@@ -339,17 +339,16 @@ app.post("/api/adopt-animal", verifyTwitchJWT, async (req, res) => {
 app.post("/api/bits-transaction", verifyTwitchJWT, async (req, res) => {
   const { twitchData } = req as VerifiedRequest;
   const { channel_id, user_id } = twitchData;
-  const { sku, amount } = req.body;
+  const { id, animal_id, item_id, sku, amount, createdAt } = req.body;
 
   try {
-    const { id, cat_id, item_id, amount, createdAt } = req.body;
     const { data, error } = await supabase
       .from("transactions")
       .insert({
         id,
         broadcaster_id: channel_id,
         user_id: twitchData.opaque_user_id ?? twitchData.user_id,
-        cat_id,
+        animal_id: animal_id,
         item_id,
         amount,
         created_at: createdAt,
