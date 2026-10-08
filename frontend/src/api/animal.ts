@@ -48,6 +48,19 @@ export function animalFromJson(animal: animalJson | catJson): Animal {
 export async function adoptAnimal(authData: TwitchAuth, animal: Animal) {
   const id = toast.loading("Submitting adoption papers...");
   try {
+    toast.loading("Processing your purchase...", { id });
+    await request("api/bits-transaction", authData, {
+      method: "POST",
+      body: JSON.stringify({
+        id: crypto.randomUUID(),
+        animal_id: animal.id,
+        item_id: animal.id,
+        sku: "animal",
+        amount: animal.price,
+        createdAt: new Date(),
+      }),
+    });
+    toast.loading("Bringing your new friend...", { id });
     await request("api/adopt-animal", authData, {
       method: "POST",
       body: JSON.stringify(animal),

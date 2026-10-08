@@ -29,6 +29,7 @@ function AnimalList({
   ) => {
     if (!authData) return;
     handlePurchase(authData, item, animalId);
+    onClickAnimal(undefined);
   };
 
   return (
