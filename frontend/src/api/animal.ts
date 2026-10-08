@@ -1,6 +1,6 @@
 import { toast } from "sonner";
 import type { TwitchAuth } from "../../auth/types";
-import type { Animal, BaseAnimal, CatData } from "../types";
+import type { Animal, BaseAnimal, CatData } from "../../../types";
 import { request } from "./request";
 
 export interface animalJson {

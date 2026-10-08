@@ -1,5 +1,5 @@
 import type { ThemeName } from "../src/themes";
-import type { Animal } from "../src/types";
+import type { Animal } from "../../types";
 
 export interface TwitchAuth {
   channelId: string;

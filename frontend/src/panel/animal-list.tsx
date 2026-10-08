@@ -1,5 +1,5 @@
 import { useContext, useEffect, useState } from "react";
-import type { Animal, Item } from "../types";
+import type { Animal, Item } from "../../../types";
 import Button from "../../prime/button";
 import { handlePurchase } from "../api/handlePurchase";
 import { MenuItemButton } from "./menu-item";

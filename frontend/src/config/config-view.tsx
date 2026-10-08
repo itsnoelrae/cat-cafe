@@ -11,7 +11,7 @@ import type {
 } from "../../auth/types";
 import { useCafeConfig } from "../twitch-ext-config";
 import { getSettings, saveSettings } from "../api/settings";
-import { isCat, type Animal, type Item } from "../types";
+import { isCat, type Animal, type Item } from "../../../types";
 import { getTestAuth } from "../api/test-auth";
 import { getItems } from "../api/items";
 import Cat, { generateCat } from "../cat";

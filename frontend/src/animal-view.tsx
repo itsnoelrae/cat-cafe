@@ -1,5 +1,5 @@
 import Button from "../prime/button";
-import { isCat, type Animal } from "./types";
+import { isCat, type Animal } from "../../types";
 import { useContext, useState } from "react";
 import { TextInput } from "../prime/input";
 import Cat, { generateCat } from "./cat";

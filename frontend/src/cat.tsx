@@ -5,8 +5,8 @@ import {
   INNER_COLORS,
   PERSONALITIES,
   type NewCat,
-} from "./types";
-import type { CatData, EyeColor, FurColor, InnerColor } from "./types";
+} from "../../types";
+import type { CatData, EyeColor, FurColor, InnerColor } from "../../types";
 
 const images = import.meta.glob<string>("./assets/*.png", {
   eager: true,

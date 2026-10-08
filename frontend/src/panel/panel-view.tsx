@@ -8,7 +8,7 @@ import { createRoot } from "react-dom/client";
 import { ThemeProvider, type ThemeName } from "../themes";
 import { useCafeConfig } from "../twitch-ext-config";
 import { getSettings } from "../api/settings";
-import type { Item, Animal } from "../types";
+import type { Item, Animal } from "../../../types";
 import { tabInfoByTab, type TabName } from "./types";
 import { getTestAuth } from "../api/test-auth";
 import { getItems } from "../api/items";
