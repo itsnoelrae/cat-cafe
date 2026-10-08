@@ -1,19 +1,25 @@
-import dotenv from "dotenv";
-import express from "express";
-import https from "https";
-import fs from "fs";
-import path from "path";
-import { Server } from "socket.io";
 import cors from "cors";
+import { config } from "dotenv";
+import express, {
+  type NextFunction,
+  type Request,
+  type Response,
+} from "express";
+import { readFileSync } from "fs";
+import { createServer } from "https";
 import jwt from "jsonwebtoken";
+import { dirname, resolve } from "path";
+import { Server } from "socket.io";
 import { fileURLToPath } from "url";
+
 import { supabase } from "./utils/supabase.ts";
 import { generateTestAuth } from "./tests/generate-test-auth.ts";
+import type { BaseAnimal, CatData } from "../types.ts";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const __filename__ = fileURLToPath(import.meta.url);
+const __dirname__ = dirname(__filename__);
 
-dotenv.config();
+config();
 
 const corsOptions = {
   origin: "https://localhost:5173",
@@ -25,12 +31,23 @@ app.use(cors(corsOptions));
 app.use(express.json());
 
 const sslOptions = {
-  key: fs.readFileSync(path.resolve(__dirname, "localhost+1-key.pem")),
-  cert: fs.readFileSync(path.resolve(__dirname, "localhost+1.pem")),
+  key: readFileSync(resolve(__dirname__, "localhost+1-key.pem")),
+  cert: readFileSync(resolve(__dirname__, "localhost+1.pem")),
 };
 
-const server = https.createServer(sslOptions, app);
+const server = createServer(sslOptions, app);
 const io = new Server(server, { cors: corsOptions });
+
+interface TwitchJWTPayload {
+  channel_id: string;
+  user_id: string;
+  role: string;
+  opaque_user_id?: string;
+}
+
+interface VerifiedRequest extends Request {
+  twitchData: TwitchJWTPayload;
+}
 
 io.on("connection", (socket) => {
   console.log("A user connected:", socket.id);
@@ -43,16 +60,19 @@ io.on("connection", (socket) => {
   });
 });
 
-const success = (res, data) => res.status(200).json({ success: true, data });
-const fail = (res, error) => res.status(500).json({ error: error.message });
-const throwServerError = (res, error) => {
-  console.error(error);
-  fail(res, { error: `Internal server error: ${error}` });
+const success = (res: Response, data: any[]) =>
+  res.status(200).json({ success: true, data });
+const fail = (res: Response, error: { message: string }) =>
+  res.status(500).json({ error: error.message });
+const throwServerError = (res: Response, err: unknown) => {
+  const error = err as Error;
+  console.error(err);
+  fail(res, { message: `Internal server error: ${error.message}` });
 };
 
 // Twitch JWT Verification Middleware
 // This function talks to Twitch
-const verifyTwitchJWT = (req, res, next) => {
+const verifyTwitchJWT = (req: Request, res: Response, next: NextFunction) => {
   const authHeader = req.headers.authorization;
   if (!authHeader)
     return res.status(401).json({ error: "Missing Authorization header" });
@@ -60,45 +80,52 @@ const verifyTwitchJWT = (req, res, next) => {
   const token = authHeader.split(" ")[1]; // Format is "Bearer <token>"
 
   try {
+    if (!process.env.TWITCH_EXTENSION_SECRET)
+      throw new Error("no twitch extension secret set up in env");
     const secret = Buffer.from(process.env.TWITCH_EXTENSION_SECRET, "base64");
-    const decoded = jwt.verify(token, secret);
-
-    req.twitchData = decoded; // Attach payload (broadcaster_id, etc.) to the request
+    (req as VerifiedRequest).twitchData = jwt.verify(
+      token,
+      secret,
+    ) as TwitchJWTPayload; // Attach payload (broadcaster_id, etc.) to the request
     next();
-  } catch (error) {
+  } catch (err) {
+    const error = err as Error;
     console.error("Invalid Twitch Token:", error.message);
     return res.status(403).json({ error: "Invalid or Expired Token" });
   }
 };
 
-app.get("/api/health", (req, res) => {
+app.get("/api/health", (_, res) => {
   res.json({ status: "Backend is connected!" });
 });
 
 if (process.env.ENABLE_DEV_TOKEN === "true") {
   app.get("/dev/test-token", (req, res) => {
     const { role } = req.query;
-    res.json(generateTestAuth(role));
+    res.json(generateTestAuth(role as "viewer" | "broadcaster"));
   });
 }
 
 app.get("/api/get-config", verifyTwitchJWT, async (req, res) => {
   try {
+    const { twitchData } = req as VerifiedRequest;
     const { data, error } = await supabase
       .from("broadcaster-settings")
       .select("base_drink_price, base_toy_price")
-      .eq("id", req.twitchData.channel_id);
+      .eq("id", twitchData.channel_id);
 
     if (error) return fail(res, error);
     return res.status(200).json({ success: true, data: data[0] ?? null });
   } catch (err) {
-    throwServerError(res, err);
+    const error = err as Error;
+    throwServerError(res, error);
   }
 });
 
 app.post("/api/save-config", verifyTwitchJWT, async (req, res) => {
   try {
-    const { channel_id, role } = req.twitchData;
+    const { twitchData } = req as VerifiedRequest;
+    const { channel_id, role } = twitchData;
     if (role !== "broadcaster") {
       return res
         .status(403)
@@ -125,11 +152,13 @@ app.post("/api/save-config", verifyTwitchJWT, async (req, res) => {
     if (current.error) return fail(res, current.error);
     const currentIds = current.data.map((item) => item.item_id);
 
-    const toAdd = disabledItemIds.filter((id) => !currentIds.includes(id));
+    const toAdd = disabledItemIds.filter(
+      (id: string) => !currentIds.includes(id),
+    );
     const toRemove = currentIds.filter((id) => !disabledItemIds.includes(id));
     if (toAdd.length > 0) {
       const added = await supabase.from("disabled-items").insert(
-        toAdd.map((item_id) => ({
+        toAdd.map((item_id: string) => ({
           broadcaster_id: channel_id,
           item_id,
         })),
@@ -146,19 +175,21 @@ app.post("/api/save-config", verifyTwitchJWT, async (req, res) => {
     }
 
     const animalsResponse = await supabase.from("placed-animals").upsert(
-      animals.map((animal) => ({
+      animals.map((animal: BaseAnimal) => ({
         id: animal.id,
         name: animal.name,
-        broadcaster_id: req.twitchData.channel_id,
+        broadcaster_id: twitchData.channel_id,
         species: animal.species,
         updated_at: animal.updatedAt,
       })),
     );
     if (animalsResponse.error) return fail(res, animalsResponse.error);
 
-    const cats = animals.filter((animal) => animal.species == "cat");
+    const cats = animals.filter(
+      (animal: BaseAnimal) => animal.species == "cat",
+    );
     const catsResponse = await supabase.from("cats").upsert(
-      cats.map((cat) => ({
+      cats.map((cat: CatData) => ({
         id: cat.id,
         fur_color: cat.furColor,
         eye_color: cat.eyeColor,
@@ -170,7 +201,8 @@ app.post("/api/save-config", verifyTwitchJWT, async (req, res) => {
 
     return success(res, data);
   } catch (err) {
-    throwServerError(res, err);
+    const error = err as Error;
+    throwServerError(res, error);
   }
 });
 
@@ -180,7 +212,8 @@ app.get("/api/get-items", verifyTwitchJWT, async (req, res) => {
     if (error) return fail(res, error);
     return success(res, data);
   } catch (err) {
-    throwServerError(res, err);
+    const error = err as Error;
+    throwServerError(res, error);
   }
 });
 
@@ -189,7 +222,7 @@ app.get("/api/get-disabled-items", verifyTwitchJWT, async (req, res) => {
     const { data, error } = await supabase
       .from("disabled-items")
       .select("item_id")
-      .eq("broadcaster_id", req.twitchData.channel_id);
+      .eq("broadcaster_id", (req as VerifiedRequest).twitchData.channel_id);
     if (error) return fail(res, error);
 
     const itemIds = data.map((row) => row.item_id);
@@ -201,10 +234,11 @@ app.get("/api/get-disabled-items", verifyTwitchJWT, async (req, res) => {
 
 app.get("/api/get-animals", verifyTwitchJWT, async (req, res) => {
   try {
+    const { twitchData } = req as VerifiedRequest;
     const query = supabase
       .from("placed-animals")
       .select("*")
-      .eq("broadcaster_id", req.twitchData.channel_id);
+      .eq("broadcaster_id", twitchData.channel_id);
     if (req.query.userId !== undefined) {
       query.eq("user_id", req.query.userId);
     } else query.is("user_id", null);
@@ -258,11 +292,12 @@ app.get("/api/get-animal", verifyTwitchJWT, async (req, res) => {
 
 app.post("/api/add-animal", verifyTwitchJWT, async (req, res) => {
   try {
+    const { twitchData } = req as VerifiedRequest;
     const { id, name, species, updatedAt } = req.body;
     const animalsResponse = await supabase.from("placed-animals").upsert({
       id,
       name,
-      broadcaster_id: req.twitchData.channel_id,
+      broadcaster_id: twitchData.channel_id,
       species,
       updated_at: updatedAt,
     });
@@ -286,15 +321,16 @@ app.post("/api/add-animal", verifyTwitchJWT, async (req, res) => {
 
 app.post("/api/adopt-animal", verifyTwitchJWT, async (req, res) => {
   try {
+    const { twitchData } = req as VerifiedRequest;
     const { data, error } = await supabase
       .from("placed-animals")
       .update({
-        user_id: req.twitchData.opaque_user_id ?? req.twitchData.user_id,
+        user_id: twitchData.opaque_user_id ?? twitchData.user_id,
         name: req.body.name,
       })
       .eq("id", req.body.id)
       .select("*");
-    if (error) return fail(res, response.error);
+    if (error) return fail(res, error);
     return success(res, data);
   } catch (err) {
     throwServerError(res, err);
@@ -303,8 +339,9 @@ app.post("/api/adopt-animal", verifyTwitchJWT, async (req, res) => {
 
 // Bits Transaction Webhook
 app.post("/api/bits-transaction", verifyTwitchJWT, (req, res) => {
+  const { twitchData } = req as VerifiedRequest;
   const { sku, amount } = req.body;
-  const broadcasterId = req.twitchData.channel_id; // from verified token
+  const broadcasterId = twitchData.channel_id; // from verified token
 
   console.log(
     `Verified Bits Transaction! Broadcaster: ${broadcasterId}, SKU: ${sku}, Amount: ${amount}`,
