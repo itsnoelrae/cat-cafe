@@ -30,7 +30,7 @@ export function MenuItemButton({
         {isCat(item) ? (
           <Cat cat={item} variant="small" />
         ) : (
-          <img src={item.img} alt={item.name} className="flex-1" />
+          <img src={item.name} alt={item.name} className="flex-1" />
         )}
 
         {addPrice != undefined && (

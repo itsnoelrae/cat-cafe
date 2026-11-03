@@ -27,7 +27,7 @@ export default function AnimalView({ animal }: { animal: Animal }) {
         {isCat(animal) ? (
           <Cat cat={animal} variant="large" />
         ) : (
-          <img src={animal.img} alt={name} className="w-40 h-40" />
+          <img src={name} alt={name} className="w-40 h-40" />
         )}
 
         <div className="flex flex-col gap-4">

@@ -8,7 +8,6 @@ export interface Item {
   name: string;
   type: TabName;
   price: number;
-  img?: string;
 }
 
 export interface BaseAnimal extends Item {
