@@ -8,7 +8,7 @@ import {
 } from "../../types";
 import type { CatData, EyeColor, FurColor, InnerColor } from "../../types";
 
-const images = import.meta.glob<string>("./assets/*.png", {
+const images = import.meta.glob<string>("./assets/cat/*.png", {
   eager: true,
   import: "default",
 });
@@ -44,8 +44,8 @@ function getSrc(imgName: string) {
     "neutral-ears-inner",
   ];
   if (DEFAULT_EARS_INNER.includes(imgName))
-    return images["./assets/default-ears-inner.png"] ?? "";
-  return images[`./assets/${imgName}.png`] ?? "";
+    return images["./assets/cat/default-ears-inner.png"] ?? "";
+  return images[`./assets/cat/${imgName}.png`] ?? "";
 }
 
 export default function Cat({
