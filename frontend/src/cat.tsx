@@ -8,7 +8,12 @@ import {
 } from "../../types";
 import type { CatData, EyeColor, FurColor, InnerColor } from "../../types";
 
-const images = import.meta.glob<string>("./assets/*.png", {
+// also have to change the import path for 'images' to match the new
+// location of the assets folder
+const CAT_ASSETS_PATH = "./assets/cat";
+// can't use CAT_ASSETS_PATH directly in import.meta.glob because
+// it needs to be a string literal
+const images = import.meta.glob<string>("./assets/cat/*.png", {
   eager: true,
   import: "default",
 });
@@ -44,8 +49,8 @@ function getSrc(imgName: string) {
     "neutral-ears-inner",
   ];
   if (DEFAULT_EARS_INNER.includes(imgName))
-    return images["./assets/default-ears-inner.png"] ?? "";
-  return images[`./assets/${imgName}.png`] ?? "";
+    return images[`${CAT_ASSETS_PATH}/default-ears-inner.png`] ?? "";
+  return images[`${CAT_ASSETS_PATH}/${imgName}.png`] ?? "";
 }
 
 export default function Cat({

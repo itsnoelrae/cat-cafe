@@ -26,15 +26,23 @@ export function MenuItemButton({
         className="border border-accent cursor-pointer rounded-xl w-32 h-38 flex flex-col gap-1 items-center bg-white shadow-md active:shadow-none p-2"
         onClick={onClick}
       >
-        <span className="flex items-center">{normalize(item.name)}</span>
+        <span className="inline-flex shrink-0 h-10 items-center">
+          {normalize(item.name)}
+        </span>
         {isCat(item) ? (
           <Cat cat={item} variant="small" />
         ) : (
-          <img src={item.img} alt={item.name} className="flex-1" />
+          <img
+            src={`${item.type}/${item.name}.png`}
+            alt={item.name}
+            className="min-h-0"
+          />
         )}
 
         {addPrice != undefined && (
-          <span>{addPrice == 0 ? "FREE" : item.price + addPrice}</span>
+          <span className="text-sm">
+            {addPrice == 0 ? "FREE" : item.price + addPrice}
+          </span>
         )}
       </div>
       <Dialog
