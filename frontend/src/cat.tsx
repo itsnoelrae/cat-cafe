@@ -103,8 +103,9 @@ export default function Cat({
             key={idx}
             className={"absolute" + sizeClasses}
             style={{
-              backgroundColor: color ?? "black",
+              backgroundColor: color,
               mask: `url(${src}) center / contain no-repeat`,
+              WebkitMask: `url(${src}) center / contain no-repeat`,
             }}
           />
         ) : (
