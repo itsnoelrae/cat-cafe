@@ -35,18 +35,8 @@ interface ComicLayerProps {
   src: string;
   color?: string;
 }
+
 function ComicLayer({ src, color }: ComicLayerProps) {
-  const [exists, setExists] = useState(true);
-
-  useEffect(() => {
-    const img = new Image();
-    img.src = src;
-    img.onload = () => setExists(true);
-    img.onerror = () => setExists(false);
-  }, [src]);
-
-  if (!exists) return null;
-
   return color ? (
     <div
       className="absolute inset-0"
@@ -57,16 +47,48 @@ function ComicLayer({ src, color }: ComicLayerProps) {
       }}
     />
   ) : (
-    <img src={src} className="absolute" />
+    <img src={src} className="absolute h-full w-full object-contain" />
   );
+}
+
+function preloadImage(src: string): Promise<boolean> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.src = src;
+    img.onload = () => resolve(true);
+    img.onerror = () => resolve(false);
+  });
 }
 
 export default function Comic({ toy, cat }: { toy: string; cat: CatData }) {
   const layers: Layer[] = makeComicLayers(toy, cat);
+  const [loadedLayers, setLoadedLayers] = useState<Layer[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadAllLayers() {
+      const results = await Promise.all(
+        layers.map(async (layer) => {
+          const exists = await preloadImage(layer.src);
+          return exists ? layer : null;
+        }),
+      );
+
+      if (!cancelled)
+        setLoadedLayers(results.filter((layer) => layer !== null));
+    }
+
+    loadAllLayers();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [layers]);
+
   return (
     <div className="relative w-180 h-120">
-      {layers.map(({ src, color }, idx) => {
-        if (!src) return null;
+      {loadedLayers.map(({ src, color }, idx) => {
         return <ComicLayer key={idx} src={src} color={color} />;
       })}
     </div>
