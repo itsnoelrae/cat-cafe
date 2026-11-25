@@ -93,7 +93,7 @@ export default function Cat({
     { src: getCatSrc(`${cat.personality}`) },
   ];
 
-  const sizeClasses = variant == "small" ? " w-14 h-21" : " w-40 h-60";
+  const sizeClasses = variant == "small" ? " w-12 h-18" : " w-40 h-60";
   return (
     <div className={"relative shrink-0" + sizeClasses}>
       {layers.map(({ src, color }, idx) => {
