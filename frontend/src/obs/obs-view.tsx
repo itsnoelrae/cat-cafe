@@ -1,7 +1,8 @@
 import "../index.css";
-import React, { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import { io, Socket } from "socket.io-client";
 import Comic from "./comic";
+import { createRoot } from "react-dom/client";
 
 export interface BitsPayload {
   id?: string;
@@ -54,7 +55,7 @@ const ASSET_MAP: Record<string, AssetConfig> = {
 const ALERT_DURATION_MS = 4500;
 const EXIT_ANIMATION_MS = 400;
 
-export const ObsView: React.FC = () => {
+export default function ObsView() {
   const [queue, setQueue] = useState<BitsPayload[]>([]);
   const [currentAlert, setCurrentAlert] = useState<BitsPayload | null>(null);
   const [isExiting, setIsExiting] = useState<boolean>(false);
@@ -65,7 +66,8 @@ export const ObsView: React.FC = () => {
     return params.get("channelId") || "12345678";
   });
 
-  const showDebug = new URLSearchParams(window.location.search).get("debug") === "true";
+  const showDebug =
+    new URLSearchParams(window.location.search).get("debug") === "true";
   const socketRef = useRef<Socket | null>(null);
 
   useEffect(() => {
@@ -91,7 +93,9 @@ export const ObsView: React.FC = () => {
     socketRef.current = socket;
 
     socket.on("connect", () => {
-      console.log(`[OBS Overlay] Connected (${socket.id}) -> Joining room: ${channelId}`);
+      console.log(
+        `[OBS Overlay] Connected (${socket.id}) -> Joining room: ${channelId}`,
+      );
       setIsConnected(true);
       socket.emit("join-broadcaster", channelId);
     });
@@ -145,34 +149,34 @@ export const ObsView: React.FC = () => {
   }, [currentAlert]);
 
   const asset: AssetConfig = currentAlert
-    ? ASSET_MAP[currentAlert.sku] ?? {
+    ? (ASSET_MAP[currentAlert.sku] ?? {
         image: "/toy/yarn.png",
         label: "Special Cat Treat",
         category: "toy",
         accentColor: "#c4a7e7",
         badgeText: "SPECIAL GIFT",
-      }
+      })
     : ASSET_MAP.yarn;
 
   return (
     <div className="relative w-screen h-screen overflow-hidden pointer-events-none select-none font-sans">
       <Comic
-      toy="laser"
-      cat={{
-        id: "1",
-        broadcasterId: "1",
-        userId: undefined,
-        species: "cat",
-        type: "adopt",
-        name: "Test Cat",
-        price: 100,
-        furColor: "orange",
-        eyeColor: "green",
-        innerColor: "pink",
-        personality: "neutral",
-      }}
-    />
-      
+        toy="laser"
+        cat={{
+          id: "1",
+          broadcasterId: "1",
+          userId: undefined,
+          species: "cat",
+          type: "adopt",
+          name: "Test Cat",
+          price: 100,
+          furColor: "orange",
+          eyeColor: "green",
+          innerColor: "pink",
+          personality: "neutral",
+        }}
+      />
+
       <style>{`
         @keyframes alertEnter {
           0% {
@@ -238,7 +242,8 @@ export const ObsView: React.FC = () => {
             }}
           />
           <span>
-            Room: <strong>{channelId}</strong> | Queue: <strong>{queue.length}</strong>
+            Room: <strong>{channelId}</strong> | Queue:{" "}
+            <strong>{queue.length}</strong>
           </span>
         </div>
       )}
@@ -369,6 +374,6 @@ export const ObsView: React.FC = () => {
       )}
     </div>
   );
-};
+}
 
-export default ObsView;
+createRoot(document.getElementById("root")!).render(<ObsView />);
