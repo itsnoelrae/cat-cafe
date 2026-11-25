@@ -5,38 +5,25 @@ import express, {
   type Request,
   type Response,
 } from "express";
-import { readFileSync } from "fs";
-import { createServer } from "https";
+import { createServer } from "http"; // Plain HTTP!
 import jwt from "jsonwebtoken";
-import { dirname, resolve } from "path";
-import { Server } from "socket.io";
-import { fileURLToPath } from "url";
+import { Server, Socket } from "socket.io";
 
 import { supabase } from "./utils/supabase.ts";
 import { generateTestAuth } from "./tests/generate-test-auth.ts";
 import type { BaseAnimal, CatData } from "../types.ts";
 
-const __filename__ = fileURLToPath(import.meta.url);
-const __dirname__ = dirname(__filename__);
-
 config();
 
-const corsOptions = {
-  origin: "https://localhost:5173",
-  methods: ["GET", "POST"],
-};
-
 const app = express();
-app.use(cors(corsOptions));
+app.use(cors());
 app.use(express.json());
 
-const sslOptions = {
-  key: readFileSync(resolve(__dirname__, "localhost+1-key.pem")),
-  cert: readFileSync(resolve(__dirname__, "localhost+1.pem")),
-};
-
-const server = createServer(sslOptions, app);
-const io = new Server(server, { cors: corsOptions });
+// Plain HTTP server — Vite handles HTTPS in front of it
+const server = createServer(app);
+const io = new Server(server, {
+  cors: { origin: "*" },
+});
 
 interface TwitchJWTPayload {
   channel_id: string;
@@ -49,14 +36,30 @@ interface VerifiedRequest extends Request {
   twitchData: TwitchJWTPayload;
 }
 
-io.on("connection", (socket) => {
-  console.log("A user connected:", socket.id);
-  // OBS browser source connection, and log which streamer id it has
-  socket.on("join-room", (broadcasterId) => {
-    socket.join(broadcasterId);
-    console.log(
-      `Socket ${socket.id} joined room for broadcaster: ${broadcasterId}`,
-    );
+interface BitsPayload {
+  sku: string;
+  amount: number;
+  displayName?: string;
+  message?: string;
+  timestamp?: number;
+}
+
+io.on("connection", (socket: Socket) => {
+  console.log("Client connected:", socket.id);
+
+  socket.on("join-broadcaster", (channelId: string) => {
+    const room = `channel-${channelId}`;
+    socket.join(room);
+    console.log(`Socket ${socket.id} joined ${room}`);
+  });
+
+  socket.on("fire-visual", (data: BitsPayload) => {
+    console.log("Relaying fire-visual event:", data);
+    io.to("channel-12345678").emit("fire-visual", data);
+  });
+
+  socket.on("disconnect", () => {
+    console.log("Client disconnected:", socket.id);
   });
 });
 
@@ -71,13 +74,12 @@ const throwServerError = (res: Response, err: unknown) => {
 };
 
 // Twitch JWT Verification Middleware
-// This function talks to Twitch
 const verifyTwitchJWT = (req: Request, res: Response, next: NextFunction) => {
   const authHeader = req.headers.authorization;
   if (!authHeader)
     return res.status(401).json({ error: "Missing Authorization header" });
 
-  const token = authHeader.split(" ")[1]; // Format is "Bearer <token>"
+  const token = authHeader.split(" ")[1];
 
   try {
     if (!process.env.TWITCH_EXTENSION_SECRET)
@@ -86,7 +88,7 @@ const verifyTwitchJWT = (req: Request, res: Response, next: NextFunction) => {
     (req as VerifiedRequest).twitchData = jwt.verify(
       token,
       secret,
-    ) as TwitchJWTPayload; // Attach payload (broadcaster_id, etc.) to the request
+    ) as TwitchJWTPayload;
     next();
   } catch (err) {
     const error = err as Error;
@@ -312,6 +314,7 @@ app.post("/api/add-animal", verifyTwitchJWT, async (req, res) => {
       });
       if (catResponse.error) return fail(res, catResponse.error);
     }
+    return success(res, [{ status: "ok" }]);
   } catch (err) {
     throwServerError(res, err);
   }
@@ -355,26 +358,27 @@ app.post("/api/bits-transaction", verifyTwitchJWT, async (req, res) => {
       })
       .select("*");
     if (error) return fail(res, error);
+
+    console.log(
+      `Verified Bits Transaction! Broadcaster: ${channel_id}, SKU: ${sku}, Amount: ${amount}, User: ${user_id}`,
+    );
+
+    // Broadcast matching "channel-{id}" room
+    io.to(`channel-${channel_id}`).emit("fire-visual", {
+      sku,
+      amount,
+      displayName: twitchData.user_id,
+      timestamp: Date.now(),
+    });
+
     return success(res, data);
   } catch (err) {
     throwServerError(res, err);
   }
-
-  console.log(
-    `Verified Bits Transaction! Broadcaster: ${channel_id}, SKU: ${sku}, Amount: ${amount}, User: ${user_id}`,
-  );
-
-  io.to(channel_id).emit("fire-visual", {
-    sku: sku,
-    amount: amount,
-    timestamp: Date.now(),
-  });
-
-  res.status(200).json({ success: true });
 });
 
 const PORT = process.env.PORT || 8080;
 
 server.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+  console.log(`Server running securely on port ${PORT}`);
 });

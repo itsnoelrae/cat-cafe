@@ -4,7 +4,6 @@ import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import mkcert from "vite-plugin-mkcert";
 import { defineConfig } from "vite";
 
-// https://vite.dev/config/
 export default defineConfig({
   base: "./",
   plugins: [
@@ -15,9 +14,9 @@ export default defineConfig({
   ],
   server: {
     proxy: {
-      "/api": "http://localhost:8080",
+      "/api": "http://127.0.0.1:8080",
       "/socket.io": {
-        target: "http://localhost:8080",
+        target: "http://127.0.0.1:8080",
         ws: true,
       },
     },
@@ -25,6 +24,7 @@ export default defineConfig({
   build: {
     rollupOptions: {
       input: {
+        obs: "./obs.html",
         panel: "./panel.html",
         config: "./config.html",
       },
