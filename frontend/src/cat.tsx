@@ -7,6 +7,7 @@ import {
   type NewCat,
 } from "../../types";
 import type { CatData, EyeColor, FurColor, InnerColor } from "../../types";
+import type { Layer } from "./types";
 
 // also have to change the import path for 'images' to match the new
 // location of the assets folder
@@ -41,8 +42,7 @@ export function generateCat(broadcasterId: string): NewCat {
   };
 }
 
-type Layer = { src: string; color?: string };
-function getSrc(imgName: string) {
+function getCatSrc(imgName: string) {
   const DEFAULT_EARS_INNER = [
     "grumpy-ears-inner",
     "happy-ears-inner",
@@ -65,32 +65,32 @@ export default function Cat({
   // body outline, eye color, tail color, expression outline
   const layers: Layer[] = [
     {
-      src: getSrc(`${cat.personality}-ears-color`),
+      src: getCatSrc(`${cat.personality}-ears-color`),
       color: FUR_COLORS[cat.furColor],
     },
     {
-      src: getSrc(`${cat.personality}-ears-inner`),
+      src: getCatSrc(`${cat.personality}-ears-inner`),
       color: INNER_COLORS[cat.innerColor],
     },
-    { src: getSrc(`${cat.personality}-ears`) },
+    { src: getCatSrc(`${cat.personality}-ears`) },
     {
-      src: getSrc("body-color"),
+      src: getCatSrc("body-color"),
       color: FUR_COLORS[cat.furColor],
     },
     {
-      src: getSrc("nose"),
+      src: getCatSrc("nose"),
       color: INNER_COLORS[cat.innerColor],
     },
-    { src: getSrc("body") },
+    { src: getCatSrc("body") },
     {
-      src: getSrc(`${cat.personality}-eyes-color`),
+      src: getCatSrc(`${cat.personality}-eyes-color`),
       color: EYE_COLORS[cat.eyeColor],
     },
     {
-      src: getSrc(`${cat.personality}-tail`),
+      src: getCatSrc(`${cat.personality}-tail`),
       color: FUR_COLORS[cat.furColor],
     },
-    { src: getSrc(`${cat.personality}`) },
+    { src: getCatSrc(`${cat.personality}`) },
   ];
 
   const sizeClasses = variant == "small" ? " w-14 h-21" : " w-40 h-60";
@@ -118,8 +118,11 @@ export default function Cat({
 export function EmptyCat({ extraClasses }: { extraClasses?: string }) {
   return (
     <div className={"relative shrink-0 " + extraClasses}>
-      <img src={getSrc("body")} className={"absolute " + extraClasses} />
-      <img src={getSrc("happy-ears")} className={"absolute " + extraClasses} />
+      <img src={getCatSrc("body")} className={"absolute " + extraClasses} />
+      <img
+        src={getCatSrc("happy-ears")}
+        className={"absolute " + extraClasses}
+      />
     </div>
   );
 }
